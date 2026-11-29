@@ -313,8 +313,8 @@ header{background:#fff;color:#111;border-bottom:4px solid #c8102e}header nav but
     </div>
     <div class="card">
       <h3>Start fresh</h3>
-      <p class="note">Removes all sales and held sales. Products, prices and settings stay. Copy a backup first.</p>
-      <button class="btn danger" id="wipe">Delete all sales</button>
+      <p class="note">Use this before you start real selling. It removes <b>all</b> test data: sales, receipts, customers and their deni, expenses, stock in, supplier deni, waste and the activity list. Every stock count goes back to empty and receipts start again at #1001. <b>Products, prices, buying prices, photos, staff, PINs and settings stay.</b> If this till is connected to the internet, the test data is also removed from the online database for this branch.</p>
+      <button class="btn danger" id="wipe">Start fresh – delete all test data</button>
     </div>
   </div></main>
 </div>
@@ -1114,7 +1114,17 @@ $('bkGo').onclick=()=>{
   $('bkM').classList.remove('on');
   ask('Replace everything on this device?',`The backup has ${d.orders.length} receipts and ${d.products.length} products.`,'Restore',()=>{S=restoreKeep(d);S.v7=1;logA('Backup restored','from pasted backup');save();renderHead();renderSet();toast('Backup restored')});
 };
-$('wipe').onclick=()=>ask('Delete all sales?',`${S.orders.length} receipts will be removed from this device. This cannot be undone.`,'Delete all',()=>{logA('ALL SALES DELETED',S.orders.length+' receipts');S.orders=[];S.held=[];S.cart=[];S.closes={};S.payments=[];save();renderSet();toast('All sales deleted')});
+$('wipe').onclick=()=>{if(role(S.cashier)!='Owner'){toast('Only the Owner can do this');return}
+  const n=S.orders.length,c=(S.customers||[]).length;
+  ask('Start fresh?',`This deletes ${n} receipt${n==1?'':'s'}, ${c} customer${c==1?'':'s'} and all expenses, stock in, supplier deni and waste on this device${fbOn()&&S.branch?' and online for this branch':''}. Stock counts go back to empty. Products, prices, photos, staff and settings stay. This cannot be undone.`,'Delete everything',()=>{
+    setTimeout(()=>ask('Are you sure?','Last check: all test sales and customers will be gone for good.','Yes, start fresh',()=>{
+      const own=r=>!S.branch||!r.br||r.br===S.branch;
+      if(S.branch)SYNC_COLLS.forEach(k=>(S[k]||[]).forEach(r=>{if(own(r))syncDelete(k,r)}));
+      S.orders=[];S.held=[];S.cart=[];S.closes={};S.payments=[];S.expenses=[];S.stockIns=[];S.supPays=[];S.wastes=[];S.customers=[];
+      S.products.forEach(p=>{p.stock=null});S.next=1001;S.disc=0;S.log=[];S.alertDay='';
+      logA('STARTED FRESH','All test data deleted ('+n+' receipts, '+c+' customers)');save();syncSoon();
+      try{renderSet();renderMenu();renderKeys();renderTicket()}catch(e){}
+      toast('Done. The till is clean and ready for real sales.')}),50)})};
 
 
 /* ---------- roles & PIN ---------- */
