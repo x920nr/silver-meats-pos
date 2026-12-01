@@ -13,7 +13,7 @@
    COLOUR from the Silver Meats rooster logo: red, white and black only; beef keys red, chicken keys white, red pay key
    TYPE Anton for the name and big figures (like the logo), Montserrat body, Plex Mono on receipts
    LAYOUT laptop: keys grid | 390px slip; phone: keys then slip, sticky charge bar */
-:root,:root[data-theme]{color-scheme:light;--bg:#f7f7f7;--ink:#111111;--soft:#efefef;--line:#dddddd;--mute:#555555;--band:#111111;--brown:#111111;--sky:#ffffff;--acc:#c8102e;--paper:#ffffff;--red:#c8102e}
+:root,:root[data-theme]{color-scheme:light;--bg:#f4f4f4;--ink:#111111;--soft:#efefef;--line:#dddddd;--mute:#555555;--band:#111111;--brown:#111111;--sky:#ffffff;--acc:#c8102e;--paper:#ffffff;--red:#c8102e}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
@@ -156,6 +156,21 @@ header{background:#fff;color:#111;border-bottom:4px solid #c8102e}header nav but
 #cats .chip[data-c]:not([data-c=All])::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:var(--dot,#4a4a4a);box-shadow:0 0 0 1.5px #fff}
 #cats .chip[data-c=Chicken]{--dot:#ffc72c}#cats .chip[data-c=Beef]{--dot:#c8102e}#cats .chip[data-c=Goat]{--dot:#1e6b3a}#cats .chip[data-c=Camel]{--dot:#d2a26a}#cats .chip[data-c=Fish]{--dot:#1565c0}
 :focus-visible{outline-color:#c8102e}.toast button{color:#ff5a6a}.stat{background:#fff;border:1px solid var(--line);border-top:4px solid #c8102e}
+
+/* ---------- night mode ---------- */
+:root[data-theme=night]{color-scheme:dark;--bg:#141414;--ink:#f2f2f2;--soft:#1f1f1f;--line:#3a3a3a;--mute:#b3b3b3;--brown:#f2f2f2;--sky:#1f1f1f}
+:root[data-theme=night] header{background:#0b0b0b;color:#f2f2f2;border-bottom-color:#c8102e}
+:root[data-theme=night] header nav button{color:#f2f2f2}
+:root[data-theme=night] .who{color:#b3b3b3}:root[data-theme=night] .clock{color:#f2f2f2}
+:root[data-theme=night] .who select{background:#1f1f1f;color:#f2f2f2;border-color:#555}
+:root[data-theme=night] .logo{background:#fff;border-radius:10px}
+:root[data-theme=night] .stat{background:#1f1f1f;border-color:#3a3a3a}
+:root[data-theme=night] .key i{background:#fff;color:#111;border-color:#111}
+:root[data-theme=night] .chip[aria-pressed=true]{background:#f2f2f2;color:#111}
+:root[data-theme=night] .modal{background:rgb(0 0 0/.75)}
+:root[data-theme=night] #cats .chip[data-c]:not([data-c=All])::before{box-shadow:0 0 0 1.5px #141414}
+:root[data-theme=night] .tag.mp,:root[data-theme=night] .pill.ok{color:#fff}
+#nightBtn{min-height:40px;padding:6px 10px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
@@ -176,7 +191,7 @@ header{background:#fff;color:#111;border-bottom:4px solid #c8102e}header nav but
       <button id="n-cust" data-v="cust">Customers</button>
       <button id="n-set" data-v="set">Settings</button>
     </nav>
-    <div class="who"><label for="cashier">Cashier</label><select id="cashier"></select><button class="btn" id="lockBtn" style="min-height:40px;padding:6px 12px;display:none" title="Switch back to a cashier">🔒 Lock</button><button class="btn" id="alertBtn" title="Alerts" style="min-height:40px;padding:6px 10px;position:relative">🔔<span id="alertN" style="display:none;position:absolute;top:-6px;right:-6px;background:#c8102e;color:#fff;border-radius:10px;font-size:12px;padding:0 6px;font-weight:800"></span></button><span id="syncDot" title="Sync" style="font-size:14px;white-space:nowrap"></span><span class="clock" id="clock"></span></div>
+    <div class="who"><label for="cashier">Cashier</label><select id="cashier"></select><button class="btn" id="lockBtn" style="min-height:40px;padding:6px 12px;display:none" title="Switch back to a cashier">🔒 Lock</button><button class="btn" id="nightBtn" type="button" title="Night mode" aria-pressed="false">🌙</button><button class="btn" id="alertBtn" title="Alerts" style="min-height:40px;padding:6px 10px;position:relative">🔔<span id="alertN" style="display:none;position:absolute;top:-6px;right:-6px;background:#c8102e;color:#fff;border-radius:10px;font-size:12px;padding:0 6px;font-weight:800"></span></button><span id="syncDot" title="Sync" style="font-size:14px;white-space:nowrap"></span><span class="clock" id="clock"></span></div>
   </header>
 
   <main id="reg" class="view on">
@@ -1221,6 +1236,12 @@ let imgFor=null;
      try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(old)p.img=old;else delete p.img;p.imgT=oldT;toast('Phone memory is full. Remove some photos first.');return}
      logA('Photo added',p.name);save();renderMenu();renderKeys();toast('Photo saved for '+p.name)};
    im.onerror=()=>{URL.revokeObjectURL(url);toast('That file is not a picture')};im.src=url}}
+
+/* ---------- night mode (saved on this device only) ---------- */
+function setTheme(t){document.documentElement.dataset.theme=t;const b=$('nightBtn');if(b){b.textContent=t=='night'?'☀️':'🌙';b.title=t=='night'?'Day mode':'Night mode';b.setAttribute('aria-pressed',t=='night')}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t=='night'?'#0b0b0b':'#c8102e';try{localStorage.setItem('sm-theme',t)}catch(e){}}
+setTheme((()=>{try{return localStorage.getItem('sm-theme')||'day'}catch(e){return 'day'}})());
+$('nightBtn').onclick=()=>{const t=document.documentElement.dataset.theme=='night'?'day':'night';setTheme(t);toast(t=='night'?'Night mode on':'Day mode on')};
 
 /* ---------- auto-lock ---------- */
 var lastAct=Date.now();['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},true));
