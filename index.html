@@ -198,6 +198,7 @@ header{background:#fff;color:#111;border-bottom:4px solid #c8102e}header nav but
 @media(max-width:1050px){.s3{grid-column:span 6}.s4,.s5,.s7,.s8{grid-column:span 12}}
 @media(max-width:760px){.s6{grid-column:span 12}.dash{gap:10px}.dc{padding:14px}.cols{height:150px}.dact{margin-left:0;width:100%}.dbar .btn{flex:1 1 auto;min-height:44px;padding:8px 12px}}
 
+.pst{font-size:13px;font-weight:700;color:var(--up)}.pst.due{color:var(--down)}
 /* ---------- products page ---------- */
 #menu h2{font:800 26px/1.2 Montserrat,system-ui,sans-serif;letter-spacing:-.01em;margin:0}
 .ph{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}.ph .dact{margin-left:auto}
@@ -946,7 +947,7 @@ function renderOrders(){
   const dayRows=Object.entries(R.days).sort((a,b)=>a[0]<b[0]?-1:1).map(([k,d])=>`<tr><td><button class="link" data-goday="${k}">${new Date(k+'T12:00').toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'})}</button></td><td class="n">${d.n}</td><td class="n">${ksh(d.amt)}</td><td class="n">${ksh(d.profit)}</td><td class="n">${d.exp?ksh(d.exp):'—'}</td><td class="n"><b>${ksh(d.profit-d.exp)}</b></td></tr>`).join('');
   const brTable=remote&&VIEW=='all'?`<section class="dc"><h3>Branches</h3><div class="scroll"><table><thead><tr><th>Branch</th><th class="n">Sales</th><th class="n">KSh</th><th class="n">Cash</th><th class="n">M-Pesa</th><th class="n">Credit</th><th class="n">Profit</th></tr></thead><tbody>${BRANCHES.map(b=>{const x=R.byBr[b.id]||{n:0,net:0,cash:0,mp:0,credit:0,profit:0};return `<tr><td><button class="link" data-vw="${b.id}">${esc(b.name)}</button> <span class="note">${esc(b.short)}</span></td><td class="n">${x.n}</td><td class="n"><b>${ksh(x.net)}</b></td><td class="n">${ksh(x.cash)}</td><td class="n">${ksh(x.mp)}</td><td class="n">${ksh(x.credit)}</td><td class="n">${ksh(x.profit)}</td></tr>`}).join('')}</tbody></table></div></section>`:'';
   const remoteNote=remote?`<p class="note" style="margin:0 0 14px">${REMOTE.loading?'⏳ Loading branch sales…':REMOTE.err?'⚠️ '+esc(REMOTE.err):'Branch sales from the online database · updated '+(REMOTE.at?hm(REMOTE.at):'—')} <button class="link" id="rfRemote">Refresh</button></p>`:'';
-  const pay={Cash:0,mp:0,Credit:0};R.paid.forEach(o=>{if(o.method=='Split'){pay.Cash+=+o.split.cash||0;pay.mp+=+o.split.mp||0}else if(o.method=='M-Pesa')pay.mp+=o.total;else if(o.method=='Credit')pay.Credit+=o.total;else pay.Cash+=o.total});
+  const CO=creditOwed(),pay={Cash:0,mp:0,Credit:0};R.paid.forEach(o=>{if(o.method=='Split'){pay.Cash+=+o.split.cash||0;pay.mp+=+o.split.mp||0}else if(o.method=='M-Pesa')pay.mp+=o.total;else if(o.method=='Credit')pay.Credit+=o.total;else pay.Cash+=o.total});
   const kpi=(l,v,sub,neg)=>`<section class="dc s3 kpi"><span>${l}</span><b${neg?' class="neg"':''}>${ksh(v)}</b><small>${sub}</small></section>`,nS=R.paid.length;
   const margin=R.knownT?Math.round(R.profit/Math.max(1,R.knownT)*100):null,star=R.missingT?' *':'',debt=R.payCash+R.payMp;
   const head=(remote?esc(VIEW=='all'?'All branches':brName(VIEW))+', ':'')+(isToday?'today':per=='day'?R.RG.label:(per=='week'?'week of ':'')+R.RG.label);
@@ -962,7 +963,7 @@ function renderOrders(){
   <section class="dc s6"><h3>Other money</h3>${ledHTML([['Retail sales',R.net-R.whole],['Wholesale sales ('+R.wholeN+')',R.whole],['Stock bought',R.stockT],['Paid to suppliers (deni)',R.supT],['Refunds ('+R.ref.length+')',R.refAmt]])}</section>
   <section class="dc s6"><h3>Sales by product</h3>${groupTable(R)}${R.missingT?`<p class="note">* ${ksh(R.missingT)} of sales have no buying price yet, so their profit is not counted. Add buying prices on the Products tab.</p>`:''}</section>
   <section class="dc s6">${per=='day'?`<h3>Receipts</h3>${R.all.length?`<div class="scroll"><table><thead><tr><th>#</th><th>Time</th><th>Cashier</th><th>Paid by</th><th class="n">Total</th><th></th></tr></thead><tbody>
-  ${R.all.slice().sort((a,b)=>b.time-a.time).map(o=>`<tr><td>${remote?'<span class="note">'+esc(brName(o.br))+'</span> ':''}${o.no}</td><td style="white-space:nowrap">${hm(o.time)}</td><td>${esc(o.cashier||'—')}</td><td><span class="tag ${o.status=='Refunded'?'ref':o.method=='M-Pesa'?'mp':''}">${o.status=='Refunded'?'Refunded':o.method=='Split'?'Cash + M-Pesa':o.method}</span>${o.customer&&o.mode!='wholesale'?' '+esc(o.customer):''}${o.mode=='wholesale'?` <span class="tag" style="background:#111;color:#fff">Wholesale</span>${o.customer?' '+esc(o.customer):''}`:''}</td><td class="n">${ksh(o.total)}</td><td class="n"><button class="link" data-view="${o.no}" data-vid="${esc(o.id||'')}">View</button>${o.status=='Paid'&&!remote?`<button class="link" data-refund="${o.no}">Refund</button>`:''}</td></tr>`).join('')}
+  ${R.all.slice().sort((a,b)=>b.time-a.time).map(o=>`<tr><td>${remote?'<span class="note">'+esc(brName(o.br))+'</span> ':''}${o.no}</td><td style="white-space:nowrap">${hm(o.time)}</td><td>${esc(o.cashier||'—')}</td><td><span class="tag ${o.status=='Refunded'?'ref':o.method=='M-Pesa'?'mp':''}">${o.status=='Refunded'?'Refunded':o.method=='Split'?'Cash + M-Pesa':o.method}</span>${o.method=='Credit'&&o.status!='Refunded'?(x=>x.owe==null?'':` <span class="pst${x.owe>0?' due':''}">${x.t}${x.owe>0&&x.owe<o.total?', owes '+ksh(x.owe):''}</span>`)(payState(o,CO)):''}${o.customer&&o.mode!='wholesale'?' '+esc(o.customer):''}${o.mode=='wholesale'?` <span class="tag" style="background:#111;color:#fff">Wholesale</span>${o.customer?' '+esc(o.customer):''}`:''}</td><td class="n">${ksh(o.total)}</td><td class="n"><button class="link" data-view="${o.no}" data-vid="${esc(o.id||'')}">View</button>${o.status=='Paid'&&!remote?`<button class="link" data-refund="${o.no}">Refund</button>`:''}</td></tr>`).join('')}
   </tbody></table></div>`:'<p class="note">No receipts for this day.</p>'}`:`<h3>Day by day</h3>${dayRows?`<div class="scroll"><table><thead><tr><th>Day</th><th class="n">Sales</th><th class="n">KSh</th><th class="n">Profit</th><th class="n">Expenses</th><th class="n">Net</th></tr></thead><tbody>${dayRows}</tbody></table></div><p class="note">Tap a day to open it.</p>`:'<p class="note">No sales in this period.</p>'}`}</section>
   <section class="dc s5"><h3>Expenses</h3>${exRows?`<div class="scroll"><table><thead><tr><th>Date</th><th>Expense</th><th>Paid from</th><th class="n">KSh</th><th></th></tr></thead><tbody>${exRows}</tbody></table></div>`:'<p class="note">No expenses here. Tap <b>+ Expense</b> to add rent, wages, transport and so on.</p>'}</section>
   <section class="dc s7">${lossTable(R)}</section></div>`;
@@ -993,7 +994,7 @@ function excelSpec(){const R=report(selDay),src=SRC(),RG=R.RG,inR=t=>t>=RG.a&&t<
   const scope=VIEW=='local'?(S.name||'This till'):VIEW=='all'?'All branches':brNm(VIEW);
   const kind=per=='day'?'Day':per=='week'?'Week':'Month';
   const dt=t=>{const x=new Date(t);return new Date(x.getFullYear(),x.getMonth(),x.getDate(),12)},tm=t=>new Date(t).toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
-  const payLbl=o=>o.status=='Refunded'?'Refunded':o.method=='Split'?'Cash + M-Pesa':o.method;
+  const payLbl=o=>o.status=='Refunded'?'Refunded':o.method=='Split'?'Cash + M-Pesa':o.method=='Credit'?'Credit (deni)':o.method,CO=creditOwed();
   const q3=x=>+(+x||0).toFixed(3),un=u=>u=='kg'?'kg':'pc',B=(v,f)=>({v,f,b:1});
   const pays=(src.payments||[]).filter(x=>inR(x.time)),sheets=[];
   // ---- customers (used on Summary and on its own sheet)
@@ -1028,9 +1029,10 @@ function excelSpec(){const R=report(selDay),src=SRC(),RG=R.RG,inR=t=>t>=RG.a&&t<
   if(per!='day'){const rows=Object.entries(R.days).sort((a,b)=>a[0]<b[0]?-1:1).map(([k,x])=>[new Date(k+'T12:00'),x.n,x.amt,x.profit,x.exp,x.profit-x.exp]);
     sheets.push({name:'Days',widths:[14,10,14,14,14,14],blocks:[{head:['Date','Sales','Takings','Profit','Expenses','Net'],fmt:['date','int','money','money','money','money'],rows,filter:1}]})}
   // ---- Receipts
-  sheets.push({name:'Receipts',widths:[12,8,16,9,12,18,14,10,44,11,10,8,11,10,14],blocks:[{head:['Date','Time','Branch','Receipt','Cashier','Customer','Paid by','Type','Items','Subtotal','Discount','VAT','Total','Status','M-Pesa code'],
-    fmt:['date','text','text','int','text','text','text','text','wrap','money','money','money','money','text','text'],filter:1,
-    rows:R.all.slice().sort((a,b)=>a.time-b.time).map(o=>[dt(o.time),tm(o.time),brNm(o.br),o.no,o.cashier||'',o.customer||'',payLbl(o),o.mode=='wholesale'?'Wholesale':'Retail',o.items.map(l=>l.name+' '+(l.unit=='kg'?q3(l.qty)+' kg':l.qty+' pc')).join(', '),o.sub,o.disc||0,o.tax||0,o.total,o.status,o.code||''])}]});
+  sheets.push({name:'Receipts',widths:[12,8,16,9,12,18,16,11,44,11,10,8,12,13,13,14],blocks:[{head:['Date','Time','Branch','Receipt','Cashier','Customer','Paid by','Type','Items','Subtotal','Discount','VAT','Total','Status','Still owed','M-Pesa code'],
+    fmt:['date','text','text','int','text','text','text','text','wrap','money','money','money','money','text','money','text'],filter:1,
+    total:R.all.length?['TOTAL','','','','','','','','','','','',R.net,'',R.all.reduce((a,o)=>a+(payState(o,CO).owe||0),0),'']:null,note:'Refunded receipts are listed but not counted in the total. Payments from a customer cover their oldest deni first.'+(VIEW=='local'?'':' For receipts of other branches marked Credit (deni), check what is owed on that branch\'s own till.'),
+    rows:R.all.slice().sort((a,b)=>a.time-b.time).map(o=>[dt(o.time),tm(o.time),brNm(o.br),o.no,o.cashier||'',o.customer||'',payLbl(o),o.mode=='wholesale'?'Wholesale':'Retail',o.items.map(l=>l.name+' '+(l.unit=='kg'?q3(l.qty)+' kg':l.qty+' pc')).join(', '),o.sub,o.disc||0,o.tax||0,o.total,...(x=>{const bad=x.t!='Paid'&&x.t!='Refunded';return [bad?{v:x.t,b:1,red:1}:x.t,x.owe==null?'':x.owe>0?{v:x.owe,f:'money',b:1,red:1}:0]})(payState(o,CO)),o.code||''])}]});
   // ---- Items sold
   {const rows=[];R.paid.slice().sort((a,b)=>a.time-b.time).forEach(o=>o.items.forEach(l=>{const c=lineCost(l);rows.push([dt(o.time),brNm(o.br),o.no,o.customer||'',l.name,q3(l.qty),un(l.unit),l.price,l.amt,c==null?'':Math.round(c),c==null?'':Math.round(l.amt-c)])}));
    sheets.push({name:'Items sold',widths:[12,16,9,18,22,11,7,10,12,12,11],blocks:[{head:['Date','Branch','Receipt','Customer','Product','Quantity','Unit','Price','Amount','Buying cost','Profit'],fmt:['date','text','int','text','text','qty','text','money','money','money','money'],rows,filter:1}]})}
@@ -1058,7 +1060,7 @@ async function excelBlob(spec){await loadXLS();const wb=new ExcelJS.Workbook();w
   const num=f=>f in NF&&f!='date';
   for(const sh of spec.sheets){const nc=Math.max(2,...sh.blocks.map(b=>b.head.length));
     const ws=wb.addWorksheet(sh.name,{properties:{tabColor:{argb:RED}},views:[{showGridLines:false}],pageSetup:{orientation:nc>6?'landscape':'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:0.4,right:0.4,top:0.5,bottom:0.5,header:0.3,footer:0.3}}});
-    ws.columns=sh.widths.slice(0,nc).map(w=>({width:w}));
+    const flt=sh.blocks.length==1&&sh.blocks[0].filter;ws.columns=sh.widths.slice(0,nc).map((w,i)=>({width:flt?Math.max(w,String(sh.blocks[0].head[i]||'').length*1.15+4):w}));
     const band=(r,text,fill,font,h)=>{ws.mergeCells(r,1,r,nc);const c=ws.getCell(r,1);c.value=text;c.font=font;c.alignment={vertical:'middle',horizontal:'left',indent:1};if(fill)for(let i=1;i<=nc;i++)ws.getCell(r,i).fill={type:'pattern',pattern:'solid',fgColor:{argb:fill}};if(h)ws.getRow(r).height=h};
     band(1,spec.title,RED,{bold:true,size:18,color:{argb:WHITE}},34);
     band(2,spec.sub+(sh.name!='Summary'?'  ·  '+sh.name:''),BLACK,{bold:true,size:12,color:{argb:WHITE}},22);
@@ -1066,10 +1068,10 @@ async function excelBlob(spec){await loadXLS();const wb=new ExcelJS.Workbook();w
     let r=5,frozen=0;
     for(const bl of sh.blocks){
       if(bl.title){const c=ws.getCell(r,1);c.value=bl.title.toUpperCase();c.font={bold:true,size:12,color:{argb:RED}};for(let i=1;i<=bl.head.length;i++)ws.getCell(r,i).border={bottom:{style:'medium',color:{argb:RED}}};ws.getRow(r).height=20;r++}
-      const hr=r;bl.head.forEach((h,i)=>{const c=ws.getCell(r,i+1);c.value=h;c.font={bold:true,color:{argb:WHITE}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:BLACK}};c.border=box;c.alignment={vertical:'middle',horizontal:num(bl.fmt[i])?'right':'left',wrapText:true}});ws.getRow(r).height=20;r++;
+      const hr=r;bl.head.forEach((h,i)=>{const c=ws.getCell(r,i+1);c.value=h;c.font={bold:true,color:{argb:WHITE}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:BLACK}};c.border=box;c.alignment={vertical:'middle',horizontal:num(bl.fmt[i])&&!flt?'right':'left',wrapText:!flt}});ws.getRow(r).height=20;r++;
       if(!bl.rows.length){ws.mergeCells(r,1,r,bl.head.length);const c=ws.getCell(r,1);c.value=bl.empty||'Nothing in this period.';c.font={italic:true,color:{argb:'FF777777'}};c.alignment={wrapText:true,vertical:'middle'};c.border=box;ws.getRow(r).height=bl.empty?30:18;r++}
       bl.rows.forEach((row,k)=>{row.forEach((v,i)=>{const o=v&&typeof v=='object'&&!(v instanceof Date)?v:{v},f=o.f||bl.fmt[i],c=ws.getCell(r,i+1);
-          c.value=o.v===''||o.v==null?null:o.v;if(NF[f])c.numFmt=NF[f];c.border=box;c.alignment={vertical:'top',horizontal:num(f)?'right':'left',wrapText:f=='wrap'};if(o.b)c.font={bold:true};
+          c.value=o.v===''||o.v==null?null:o.v;if(NF[f])c.numFmt=NF[f];c.border=box;c.alignment={vertical:'top',horizontal:num(f)?'right':'left',wrapText:f=='wrap'};if(o.b)c.font=o.red?{bold:true,color:{argb:RED}}:{bold:true};
           if(k%2)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:ZEB}}});
         for(let i=row.length;i<bl.head.length;i++)ws.getCell(r,i+1).border=box;r++});
       if(bl.total){bl.total.forEach((v,i)=>{const c=ws.getCell(r,i+1);c.value=v===''||v==null?null:v;const f=bl.fmt[i];if(NF[f]&&typeof v=='number')c.numFmt=NF[f];c.font={bold:true,size:12,color:{argb:i?BLACK:RED}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:PINK}};c.border={top:{style:'medium',color:{argb:RED}},bottom:{style:'medium',color:{argb:RED}},left:thin,right:thin};c.alignment={horizontal:num(f)&&i?'right':'left',vertical:'middle'}});ws.getRow(r).height=22;r++}
@@ -1107,6 +1109,11 @@ $('ordWrap').onclick=e=>{
 const custById=id=>S.customers.find(c=>c.id==id);
 const custSales=id=>S.orders.filter(o=>o.method=='Credit'&&o.custId==id&&o.status=='Paid');
 const custPays=id=>S.payments.filter(x=>x.custId==id);
+/* what is still owed on each credit receipt of this till: payments cover the oldest receipt first */
+function creditOwed(){const m=new Map();[...new Set(S.orders.filter(o=>o.method=='Credit').map(o=>o.custId))].forEach(id=>{let left=custPays(id).reduce((a,x)=>a+x.amount,0);
+  custSales(id).sort((a,b)=>a.time-b.time).forEach(o=>{const c=Math.min(left,o.total);left-=c;m.set(o.id||o,o.total-c)})});return m}
+/* {t: state in words, owe: amount, or null when another branch's payments are not known here} */
+function payState(o,m){if(o.status=='Refunded')return {t:'Refunded',owe:0};if(o.method!='Credit')return {t:'Paid',owe:0};const k=o.id||o;if(!m.has(k))return {t:'Credit (deni)',owe:null};const w=m.get(k);return {t:w<=0?'Paid':w<o.total?'Part paid':'Not paid',owe:w}}
 const balance=id=>custSales(id).reduce((a,o)=>a+o.total,0)-custPays(id).reduce((a,x)=>a+x.amount,0);
 const lastPay=id=>custPays(id).reduce((m,x)=>Math.max(m,x.time),0);
 function overdue(id){if(balance(id)<=0)return false;const lp=lastPay(id)||Math.min(...custSales(id).map(o=>o.time),Date.now());return Date.now()-lp>7*864e5}
