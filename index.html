@@ -353,7 +353,7 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
     <section class="dc">
       <div class="pf"><input id="cq" type="search" placeholder="Search name or phone" aria-label="Search customers"><span class="row" id="cFil" role="group" aria-label="Show" style="gap:6px"></span></div>
       <table class="ct"><thead><tr><th>Customer</th><th>Status</th><th>Oldest unpaid</th><th>Last payment</th><th class="n">Owes</th><th></th></tr></thead><tbody id="custRows"></tbody></table>
-      <p class="note" style="margin:14px 0 0">These customers take meat now and pay later (deni). Sell to them with <b>Charge, then Credit</b>, and record their payments here. <b>Overdue</b> means they owe money and made no payment for more than 7 days.</p>
+      <p class="note" style="margin:14px 0 0">These customers take meat now and pay later (deni). Sell to them with <b>Charge, then Credit</b>, and record their payments here. <b>Overdue</b> means their oldest unpaid deni is more than 7 days old and they paid nothing in the last 7 days.</p>
     </section>
   </div></main>
 
@@ -1155,7 +1155,9 @@ function creditOwed(){const m=new Map();[...new Set(S.orders.filter(o=>o.method=
 function payState(o,m){if(o.status=='Refunded')return {t:'Refunded',owe:0};if(o.method!='Credit')return {t:'Paid',owe:0};const k=o.id||o;if(!m.has(k))return {t:'Credit (deni)',owe:null};const w=m.get(k);return {t:w<=0?'Paid':w<o.total?'Part paid':'Not paid',owe:w}}
 const balance=id=>custSales(id).reduce((a,o)=>a+o.total,0)-custPays(id).reduce((a,x)=>a+x.amount,0);
 const lastPay=id=>custPays(id).reduce((m,x)=>Math.max(m,x.time),0);
-function overdue(id){if(balance(id)<=0)return false;const lp=lastPay(id)||Math.min(...custSales(id).map(o=>o.time),Date.now());return Date.now()-lp>7*864e5}
+/* overdue: the oldest unpaid receipt is more than 7 days old and nothing was paid in the last 7 days */
+function unpaidSince(id){let left=custPays(id).reduce((a,x)=>a+x.amount,0);for(const o of custSales(id).sort((a,b)=>a.time-b.time)){if(left<o.total)return o.time;left-=o.total}return 0}
+function overdue(id){if(balance(id)<=0)return false;const t=unpaidSince(id);return t>0&&Date.now()-Math.max(t,lastPay(id))>7*864e5}
 function renderCrSelect(){
   $('crCust').innerHTML='<option value="">— choose customer —</option>'+S.customers.map(c=>`<option value="${c.id}">${esc(c.name)} (owes ${ksh(balance(c.id))})</option>`).join('')+'<option value="new">+ New customer</option>';
   $('crName').value='';$('crPhone').value='';$('crNew').style.display='none';$('crInfo').textContent='';
