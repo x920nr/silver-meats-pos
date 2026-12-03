@@ -197,6 +197,29 @@ header{background:#fff;color:#111;border-bottom:4px solid #c8102e}header nav but
 .dc details{margin-top:12px}.dc summary{cursor:pointer;color:var(--mute);font-size:13px;font-weight:600}
 @media(max-width:1050px){.s3{grid-column:span 6}.s4,.s5,.s7,.s8{grid-column:span 12}}
 @media(max-width:760px){.s6{grid-column:span 12}.dash{gap:10px}.dc{padding:14px}.cols{height:150px}.dact{margin-left:0;width:100%}.dbar .btn{flex:1 1 auto;min-height:44px;padding:8px 12px}}
+
+/* ---------- products page ---------- */
+#menu h2{font:800 26px/1.2 Montserrat,system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+.ph{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}.ph .dact{margin-left:auto}
+#menuLocal{display:flex;flex-direction:column;gap:14px}#menuLocal>*{min-width:0}
+button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-color:var(--ink)}button.kpi[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}.pf input{flex:1 1 220px;max-width:340px;padding:9px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);min-height:44px}.pf .chip{min-height:40px;padding:7px 13px;font-size:14px}.pf .cnt{margin-left:auto}
+#addForm{grid-template-columns:minmax(0,2fr) repeat(6,minmax(0,1fr)) auto;margin:0}#addForm[hidden]{display:none}
+.pt{table-layout:fixed}.pt th,.pt td{vertical-align:middle}.pt col.a{width:34%}.pt col.b{width:11%}.pt col.d{width:12%}.pt col.e{width:13%}.pt col.f{width:8%}
+.pt .gh th{background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;padding:9px 8px}.pt .gh i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;vertical-align:-1px}.pt .gh small{color:var(--mute);font-weight:500;margin-left:6px}
+.pt td input,.pt td select{background:var(--card);border:1.5px solid var(--line)}.pt td input:hover{border-color:var(--mute)}.pt td.n input{text-align:right}
+.pc{display:flex;gap:12px;align-items:center}.pc>div:last-child{flex:1;min-width:0}.pc input{font-weight:700}
+.pc .two2{display:flex;gap:6px;margin-top:4px}.pc .two2 select{flex:1;min-width:0;font-size:13px;min-height:32px;padding:3px 6px;color:var(--mute);border-color:transparent;background:none}.pc .two2 select:hover,.pc .two2 select:focus{border-color:var(--line)}
+.pp{width:60px;flex:none;text-align:center;font-size:11px}.pp button{font-size:11px;line-height:1.2}.pp .ph1{display:grid;place-items:center;width:60px;height:46px;border-radius:8px;border:1.5px dashed var(--line);color:var(--mute);font-weight:600;overflow:hidden}.pp .ph1.has{border-style:solid;background:#fff}.pp img{width:100%;height:100%;object-fit:cover;pointer-events:none}.pp .link{padding:3px;min-height:24px;font-size:11px;color:var(--mute)}
+.pg b{display:block}.pg small{color:var(--mute);font-size:12px}.pg .neg{color:var(--down)}
+.ps{display:block;font-size:12px;font-weight:700;margin-top:4px;color:var(--mute)}.ps.low{color:var(--down)}.ps.ok{color:var(--up)}
+.pa{text-align:right}.pa .link{padding:5px 4px;font-size:13px;white-space:nowrap}.pa [data-del]{color:var(--down)}
+@media(max-width:1050px){#addForm{grid-template-columns:repeat(4,minmax(0,1fr))}#addForm .wide{grid-column:span 2}}
+@media(max-width:820px){
+.ph .dact .btn{flex:1 1 40%;padding:8px 10px;min-height:44px}#addForm{grid-template-columns:1fr 1fr}
+.pt,.pt tbody,.pt tr,.pt td,.pt th{display:block}.pt thead,.pt colgroup{display:none}.pt tr[hidden],.pt tbody[hidden]{display:none}
+.pt tr[data-id]{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:16px 0;border-bottom:1px solid var(--line)}.pt tr[data-id] td{border:0;padding:0;text-align:left}.pt td:first-child{grid-column:1/-1}.pt td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);margin-bottom:3px}.pt td.n input{text-align:left;width:100%!important}.pt .pa{grid-column:1/-1;display:flex;justify-content:space-between;gap:24px}.pt .pa .link{min-height:40px;padding:8px 2px;font-size:14px}}
+@media(max-width:600px){.who{flex-wrap:wrap;margin-left:0;width:100%;gap:8px}.who>label{display:none}.who select{flex:1 1 110px;min-width:110px}.who #lockBtn{white-space:nowrap}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
@@ -254,29 +277,32 @@ header{background:#fff;color:#111;border-bottom:4px solid #c8102e}header nav but
   </div></main>
 
   <main id="menu" class="view"><div class="wrap">
-    <h2>Products, prices and stock</h2>
+    <div class="ph"><h2>Products</h2><div class="dact"><button class="btn" id="openAdd" type="button" aria-expanded="false" aria-controls="addForm">+ Add product</button><button class="btn" id="openWs" type="button">Waste / loss</button><button class="btn" id="openCn" type="button">Count stock</button><button class="btn pay sm" id="openSi" type="button">+ Stock in from supplier</button></div></div>
     <div class="row" id="pbBar" style="display:none;margin-bottom:14px;gap:6px;align-items:center"></div>
-    <div id="pbWrap" style="display:none"></div>
+    <div id="pbWrap" class="dc" style="display:none"></div>
     <div id="menuLocal">
-    <div class="row" style="margin-bottom:14px"><button class="btn pay sm" id="openSi" type="button">+ Stock in from supplier</button><button class="btn" id="openWs" type="button">− Waste / loss</button><button class="btn" id="openCn" type="button">✓ Count stock</button></div>
-    <form class="add" id="addForm">
-      <label class="wide">Product<input id="aName" required maxlength="40" placeholder="e.g. Goat meat"></label>
+    <form class="add dc" id="addForm" hidden>
+      <label class="wide">Product<input id="aName" required maxlength="40" placeholder="e.g. Goat ribs"></label>
       <label>Category<select id="aCat"></select></label>
       <label>Sold by<select id="aUnit"><option value="kg">per kg</option><option value="pc">per piece</option></select></label>
-      <label>Buying price<input id="aCost" type="number" step="10" min="0" placeholder="what you pay"></label>
-      <label>Retail price (KSh)<input id="aPrice" type="number" step="10" min="0" required placeholder="600"></label>
-      <label>Wholesale price<input id="aWprice" type="number" step="10" min="0" placeholder="blank = retail"></label>
-      <label>Stock<input id="aStock" type="number" step="0.5" min="0" placeholder="blank = not counted"></label>
+      <label>Buying price<input id="aCost" type="number" step="10" min="0" placeholder="you pay"></label>
+      <label>Retail price<input id="aPrice" type="number" step="10" min="0" required placeholder="600"></label>
+      <label>Wholesale<input id="aWprice" type="number" step="10" min="0" placeholder="= retail"></label>
+      <label>Stock<input id="aStock" type="number" step="0.5" min="0" placeholder="optional"></label>
       <button class="btn pay sm" type="submit">Add</button>
     </form>
-    <p class="note">Changes save as you type. <b>Buying price</b> is what you pay your supplier per kg or piece; it is used to work out your profit. Leave wholesale blank to use the retail price. Leave stock blank if you don't want to count it. Stock goes down with each sale and back up on a refund.</p>
-    <div class="scroll"><table><thead><tr><th>Photo</th><th>Product</th><th>Category</th><th>Sold by</th><th class="n">Buying KSh</th><th class="n">Retail KSh</th><th class="n">Wholesale KSh</th><th class="n">In stock</th><th></th></tr></thead><tbody id="menuRows"></tbody></table></div>
-    <h3 style="margin-top:26px" id="supTitle">Suppliers you owe (deni)</h3>
-    <div class="scroll"><table><thead><tr><th>Supplier</th><th class="n">You owe</th><th>Last payment</th><th></th></tr></thead><tbody id="supRows"></tbody></table></div>
-    <h3 style="margin-top:26px">Stock received</h3>
-    <div class="scroll"><table><thead><tr><th>Date</th><th>Product</th><th class="n">Qty</th><th class="n">Cost</th><th>Supplier</th><th>Paid from</th><th></th></tr></thead><tbody id="siRows"></tbody></table></div>
-    <h3 style="margin-top:26px">Waste and loss recorded</h3>
-    <div class="scroll"><table><thead><tr><th>Date</th><th>Product</th><th class="n">Qty</th><th>Reason</th><th class="n">Value KSh</th><th></th></tr></thead><tbody id="wsRows"></tbody></table></div>
+    <div class="dash" id="mKpi"></div>
+    <section class="dc">
+      <div class="pf"><input id="mq" type="search" placeholder="Search products" aria-label="Search products"><span class="row" id="mCats" role="group" aria-label="Category" style="gap:6px"></span><span class="note cnt" id="mCnt" aria-live="polite"></span></div>
+      <table class="pt"><colgroup><col class="a"><col class="b"><col class="b"><col class="b"><col class="d"><col class="e"><col class="f"></colgroup><thead><tr><th>Product</th><th class="n">Buying</th><th class="n">Retail</th><th class="n">Wholesale</th><th class="n">Profit</th><th class="n">In stock</th><th></th></tr></thead><tbody id="menuRows"></tbody></table>
+      <p class="note" style="margin:14px 0 0">Prices are in KSh and save as you type. <b>Buying</b> is what you pay your supplier. Leave <b>Wholesale</b> empty to use the retail price, and <b>In stock</b> empty if you don't count that product.</p>
+    </section>
+    <section class="dc"><h3 id="supTitle">Suppliers you owe (deni)</h3>
+    <div class="scroll"><table><thead><tr><th>Supplier</th><th class="n">You owe</th><th>Last payment</th><th></th></tr></thead><tbody id="supRows"></tbody></table></div></section>
+    <section class="dc"><h3>Stock received<small>last 30</small></h3>
+    <div class="scroll"><table><thead><tr><th>Date</th><th>Product</th><th class="n">Qty</th><th class="n">Cost</th><th>Supplier</th><th>Paid from</th><th></th></tr></thead><tbody id="siRows"></tbody></table></div></section>
+    <section class="dc"><h3>Waste and loss recorded<small>last 30</small></h3>
+    <div class="scroll"><table><thead><tr><th>Date</th><th>Product</th><th class="n">Qty</th><th>Reason</th><th class="n">Value</th><th></th></tr></thead><tbody id="wsRows"></tbody></table></div></section>
     </div>
   </div></main>
 
@@ -1132,11 +1158,32 @@ $('stNo').onclick=()=>$('stM').classList.remove('on');
 $('stCopy').onclick=()=>copy($('stText').textContent,'Statement copied');
 
 /* ---------- products ---------- */
+const MF={q:'',cat:'All',f:''};
+const isLow=p=>tracked(p)&&p.stock<=(p.unit=='kg'?3:2),noCost=p=>p.cost==null||p.cost==='';
+/* profit and stock state of one row; also runs while typing, so it never touches the boxes */
+function menuRow(tr){const p=prod(tr.dataset.id);if(!p)return;const g=tr.querySelector('.pg'),k=tr.querySelector('.ps'),d=p.price-p.cost,u=p.unit=='kg'?'per kg':'each';
+  g.innerHTML=!(p.price>0)?'<small class="neg">Set the price</small>':noCost(p)?'<small>Add buying price</small>':`<b class="${d<0?'neg':''}">${ksh(d)}</b><small>${Math.round(d/p.price*100)}% ${u}</small>`;
+  k.className='ps'+(!tracked(p)?'':isLow(p)?' low':' ok');k.textContent=!tracked(p)?'Not counted':p.stock<=0?'Out of stock':isLow(p)?'Low':'In stock';$('wp-'+p.id).placeholder=p.price}
+function menuSum(){const P=S.products,t=P.filter(tracked),v=t.reduce((a,p)=>a+(noCost(p)?0:Math.max(0,p.stock)*p.cost),0),low=P.filter(isLow).length,nc=P.filter(noCost).length;
+  const b=(f,l,v,sub,bad)=>`<button type="button" class="dc s3 kpi" data-mf="${f}" aria-pressed="${MF.f==f}"><span>${l}</span><b${bad?' class="neg"':''}>${v}</b><small>${sub}</small></button>`;
+  $('mKpi').innerHTML=b('','Products',P.length,t.length+' with stock counted')+b('stock','Stock value',ksh(v),'at buying price')+b('low','Low or out of stock',low,low?'tap to see them':'all good',low)+b('cost','No buying price',nc,nc?'profit is not counted':'all good',nc);
+  const cs=['All',...CATS.filter(c=>P.some(p=>(p.cat||'Other')==c))];if(!cs.includes(MF.cat))MF.cat='All';$('mCats').innerHTML=cs.map(c=>`<button type="button" class="chip" data-mc="${esc(c)}" aria-pressed="${MF.cat==c}">${esc(c)}</button>`).join('')}
+function menuFilter(){let n=0,h=null,any=false;const end=()=>{if(h)h.hidden=!any};
+  [...$('menuRows').rows].forEach(tr=>{if(tr.dataset.gc!=null){end();h=tr;any=false;return}const p=prod(tr.dataset.id);if(!p)return;
+    const ok=(MF.cat=='All'||(p.cat||'Other')==MF.cat)&&p.name.toLowerCase().includes(MF.q)&&(!MF.f||(MF.f=='low'?isLow(p):MF.f=='cost'?noCost(p):tracked(p)));tr.hidden=!ok;if(ok){n++;any=true}});end();
+  $('mCnt').textContent=n==S.products.length?'':n+' of '+S.products.length+' shown'}
+$('mq').oninput=e=>{MF.q=e.target.value.trim().toLowerCase();menuFilter()};
+$('mCats').onclick=e=>{const c=e.target.dataset.mc;if(c==null)return;MF.cat=c;menuSum();menuFilter()};
+$('mKpi').onclick=e=>{const b=e.target.closest('[data-mf]');if(!b)return;const f=b.dataset.mf;MF.f=MF.f==f?'':f;if(!f){MF.cat='All';MF.q='';$('mq').value=''}menuSum();menuFilter();const x=$('mKpi').querySelector(`[data-mf="${f}"]`);if(x)x.focus({preventScroll:true})};
+$('openAdd').onclick=()=>{const f=$('addForm');f.hidden=!f.hidden;$('openAdd').setAttribute('aria-expanded',!f.hidden);if(!f.hidden)$('aName').focus()};
 function renderMenu(){try{renderPbBar()}catch(e){}
   const opts=(list,v)=>list.map(x=>`<option value="${x[0]}"${x[0]==v?' selected':''}>${x[1]}</option>`).join('');
   const cats=CATS.map(c=>[c,c]),units=[['kg','per kg'],['pc','per piece']];
   $('aCat').innerHTML=opts(cats,'Beef');
-  $('menuRows').innerHTML=byCat(S.products).map(p=>`<tr data-id="${p.id}"><td>${p.img?`<img class="pthumb" src="${p.img}" alt="Photo of ${esc(p.name)}"><button class="link photo-btn" data-img="${p.id}">Change</button> <button class="link photo-btn" data-imgdel="${p.id}">Remove</button>`:`<button class="link photo-btn" data-img="${p.id}">📷 Add photo</button>`}</td><td><input id="nm-${p.id}" data-f="name" value="${esc(p.name)}" aria-label="Name"></td><td><select id="ct-${p.id}" data-f="cat" aria-label="Category">${opts(cats,p.cat)}</select></td><td><select id="un-${p.id}" data-f="unit" aria-label="Sold by">${opts(units,p.unit)}</select></td><td class="n"><input id="co-${p.id}" data-f="cost" type="number" step="10" min="0" value="${p.cost??''}" placeholder="—" style="width:6.5em" aria-label="Buying price"></td><td class="n"><input id="pr-${p.id}" data-f="price" type="number" step="10" min="0" value="${p.price}" style="width:6.5em" aria-label="Retail price"></td><td class="n"><input id="wp-${p.id}" data-f="wprice" type="number" step="10" min="0" value="${p.wprice||''}" placeholder="${p.price}" style="width:6.5em" aria-label="Wholesale price"></td><td class="n"><input id="st-${p.id}" data-f="stock" type="number" step="0.5" value="${tracked(p)?p.stock:''}" placeholder="—" style="width:6em" aria-label="Stock"></td><td class="n" style="white-space:nowrap"><button class="link" data-si="${p.id}">Stock in</button><button class="link" data-del="${p.id}">Delete</button></td></tr>`).join('');
+  let last=null;$('menuRows').innerHTML=byCat(S.products).map(p=>{const c=p.cat||'Other',g=c===last?'':`<tr class="gh" data-gc="${esc(c)}"><th colspan="7"><i style="background:var(--m-${esc(c)},var(--m-Other))"></i>${esc(c)}<small>${S.products.filter(x=>(x.cat||'Other')==c).length}</small></th></tr>`;last=c;
+    const num=(id,f,v,step,lab,ph)=>`<input id="${id}-${p.id}" data-f="${f}" type="number" step="${step}"${f=='stock'?'':' min="0"'} inputmode="decimal" value="${v}" placeholder="${ph}" aria-label="${lab}: ${esc(p.name)}">`;
+    return g+`<tr data-id="${p.id}"><td><div class="pc"><div class="pp"><button type="button" class="ph1${p.img?' has':''}" data-img="${p.id}" aria-label="${p.img?'Change':'Add'} photo of ${esc(p.name)}">${p.img?`<img src="${p.img}" alt="">`:'+ Photo'}</button>${p.img?`<button type="button" class="link" data-imgdel="${p.id}">Remove</button>`:''}</div><div><input id="nm-${p.id}" data-f="name" value="${esc(p.name)}" aria-label="Product name"><div class="two2"><select id="ct-${p.id}" data-f="cat" aria-label="Category: ${esc(p.name)}">${opts(cats,c)}</select><select id="un-${p.id}" data-f="unit" aria-label="Sold by: ${esc(p.name)}">${opts(units,p.unit)}</select></div></div></div></td><td class="n" data-l="Buying">${num('co','cost',p.cost??'',10,'Buying price','—')}</td><td class="n" data-l="Retail">${num('pr','price',p.price,10,'Retail price','0')}</td><td class="n" data-l="Wholesale">${num('wp','wprice',p.wprice||'',10,'Wholesale price',p.price)}</td><td class="n pg" data-l="Profit"></td><td class="n" data-l="In stock">${num('st','stock',tracked(p)?p.stock:'',0.5,'Stock','—')}<span class="ps"></span></td><td class="pa"><button type="button" class="link" data-si="${p.id}">Stock in</button> <button type="button" class="link" data-del="${p.id}">Delete</button></td></tr>`}).join('');
+  $('menuRows').querySelectorAll('tr[data-id]').forEach(menuRow);menuSum();menuFilter();
   $('siRows').innerHTML=S.stockIns.slice(-30).reverse().map(x=>`<tr><td style="white-space:nowrap">${new Date(x.time).toLocaleDateString('en-KE',{day:'numeric',month:'short'})}</td><td>${esc(x.name)}</td><td class="n">${x.unit=='kg'?kg(x.qty):x.qty+' pc'}</td><td class="n">${ksh(x.total)}</td><td>${esc(x.supplier||'—')}</td><td>${x.from=='Credit'?(supOwed(x.supplier)>0?`<span class="tag ref">On credit</span> <button class="link" data-supay="${esc(x.supplier||'')}">Pay</button>`:'<span class="tag">Credit · paid</span>'):esc(x.from=='Cash'?'Drawer':x.from)}</td><td class="n"><button class="link" data-sidel="${x.id}">Undo</button></td></tr>`).join('')||'<tr><td colspan="7" class="note">No stock received yet. Tap <b>+ Stock in from supplier</b> when meat arrives.</td></tr>';
   $('wsRows').innerHTML=(S.wastes||[]).slice(-30).reverse().map(x=>`<tr><td style="white-space:nowrap">${new Date(x.time).toLocaleDateString('en-KE',{day:'numeric',month:'short'})}</td><td>${esc(x.name)}</td><td class="n">${x.unit=='kg'?kg(x.qty):x.qty+' pc'}</td><td>${esc(x.reason)}${x.note?' <span class="note">· '+esc(x.note)+'</span>':''}</td><td class="n">${x.value?ksh(x.value):'—'}</td><td class="n"><button class="link" data-wsdel="${x.id}">Undo</button></td></tr>`).join('')||'<tr><td colspan="6" class="note">No waste recorded yet.</td></tr>';
   renderSup();
@@ -1148,7 +1195,7 @@ $('menuRows').oninput=e=>{
   else if(f=='price'){const v=parseFloat(e.target.value);if(isNaN(v))return;p.price=Math.round(v)}
   else if(f=='cost'){const v=parseFloat(e.target.value);p.cost=isNaN(v)||v<0?null:Math.round(v)}
   else p[f]=e.target.value;
-  save();
+  save();menuRow(e.target.closest('tr'));menuSum();
 };
 $('menuRows').addEventListener('focusin',e=>{if(e.target.dataset.f)e.target.dataset.old=e.target.value});
 $('menuRows').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const tr=e.target.closest('tr'),p=tr&&prod(tr.dataset.id);if(!p)return;const old=e.target.dataset.old??'',nv=e.target.value;if(old===nv)return;const L={name:'name',price:'retail price',wprice:'wholesale price',cost:'buying price',stock:'stock',cat:'category',unit:'sold by'};logA('Product changed',p.name+': '+L[f]+' '+(old||'—')+' → '+(nv||'—'));save();e.target.dataset.old=nv});
@@ -1158,7 +1205,7 @@ $('menuRows').onclick=e=>{if(e.target.dataset.img){imgFor=e.target.dataset.img;$
   ask('Delete '+p.name+'?','It will be removed from the till. Past receipts keep it.','Delete',()=>{const i=S.products.indexOf(p);S.products.splice(i,1);logA('Product deleted',p.name);save();renderMenu();toast(p.name+' deleted',()=>{S.products.splice(i,0,p);save();renderMenu()})})};
 $('addForm').onsubmit=e=>{e.preventDefault();
   const name=$('aName').value.trim(),price=parseFloat($('aPrice').value),st=$('aStock').value,wv=parseFloat($('aWprice').value),cv=parseFloat($('aCost').value);if(!name||isNaN(price))return;
-  S.products.push({id:'p'+Date.now(),name,cat:$('aCat').value||'Other',unit:$('aUnit').value,price:Math.round(price),wprice:wv>0?Math.round(wv):null,cost:cv>=0?Math.round(cv):null,stock:st===''?null:r3(+st)});save();renderMenu();
+  S.products.push({id:'p'+Date.now(),name,cat:$('aCat').value||'Other',unit:$('aUnit').value,price:Math.round(price),wprice:wv>0?Math.round(wv):null,cost:cv>=0?Math.round(cv):null,stock:st===''?null:r3(+st)});save();MF.q=MF.f='';MF.cat='All';$('mq').value='';renderMenu();
   logA('Product added',name+' '+ksh(price));save();e.target.reset();$('aName').focus();toast(name+' added')};
 
 /* ---------- settings ---------- */
@@ -1535,7 +1582,7 @@ async function loadPb(br){PB={br,list:null,loadedT:0,err:'',loading:true,fromLoc
 function renderPb(){const w=$('pbWrap'),b=BRANCHES.find(x=>x.id==PB.br);if(PB.br=='local'){w.innerHTML='';return}
   if(PB.loading){w.innerHTML='<p class="note">⏳ Loading prices…</p>';return}if(PB.err){w.innerHTML=`<p class="note">⚠️ ${esc(PB.err)}</p>`;return}
   if(PB.br=='cmp'){const ids=[...new Map([].concat(...BRANCHES.map(x=>PB.cmp[x.id]||[])).map(p=>[p.id,p])).values()];const pr=(bid,id,f)=>{const p=(PB.cmp[bid]||[]).find(x=>x.id==id);return p&&p[f]!=null?p[f]:null};
-    w.innerHTML=`<h3>Retail price in each branch (KSh)</h3><div class="scroll"><table><thead><tr><th>Product</th>${BRANCHES.map(x=>`<th class="n">${esc(x.name.replace('Silver Meats ','Branch '))}<br><span class="note">${esc(x.short)}</span></th>`).join('')}</tr></thead><tbody>${byCat(ids).map(p=>{const v=BRANCHES.map(x=>pr(x.id,p.id,'price'));const diff=new Set(v.filter(x=>x!=null)).size>1;return `<tr${diff?' style="background:#fff7e0"':''}><td>${esc(p.name)}</td>${v.map(x=>`<td class="n">${x==null?'—':ksh(x)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div><p class="note">Yellow rows have different prices between branches. A branch shows “—” until it has synced once.</p>`;return}
+    w.innerHTML=`<h3>Retail price in each branch (KSh)</h3><div class="scroll"><table><thead><tr><th>Product</th>${BRANCHES.map(x=>`<th class="n">${esc(x.name.replace('Silver Meats ','Branch '))}<br><span class="note">${esc(x.short)}</span></th>`).join('')}</tr></thead><tbody>${byCat(ids).map(p=>{const v=BRANCHES.map(x=>pr(x.id,p.id,'price'));const diff=new Set(v.filter(x=>x!=null)).size>1;return `<tr${diff?' style="background:color-mix(in srgb,#ffc72c 22%,transparent)"':''}><td>${esc(p.name)}</td>${v.map(x=>`<td class="n">${x==null?'—':ksh(x)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div><p class="note">Yellow rows have different prices between branches. A branch shows “—” until it has synced once.</p>`;return}
   if(!PB.list.length){w.innerHTML=`<p class="note">${esc(b.name)} hasn't sent its product list yet. Open the till at that branch with internet (close and reopen it twice to get the latest version), then try again.</p><p class="note">Or set its prices now, starting from this till's products. The branch will apply them as soon as it updates.</p><div class="row"><button class="btn pay sm" id="pbStart" type="button">Start from this till's products</button><button class="btn" id="pbReload" type="button">Check again</button></div>`;return}
   w.innerHTML=`<h3>${esc(b.name)} – ${esc(b.short)}: prices</h3><p class="note">Change prices here, then tap <b>Send prices</b>. The branch till updates within about a minute while it has internet. Last list from the branch: ${PB.loadedT?new Date(PB.loadedT).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'}):'—'}.</p>
   <div class="scroll"><table><thead><tr><th>Product</th><th>Sold by</th><th class="n">Buying KSh</th><th class="n">Retail KSh</th><th class="n">Wholesale KSh</th></tr></thead><tbody>${byCat(PB.list).map(p=>`<tr data-pid="${esc(p.id)}"><td>${esc(p.name)}</td><td>${p.unit=='kg'?'per kg':'per piece'}</td>${['cost','price','wprice'].map(f=>`<td class="n"><input data-pf="${f}" type="number" min="0" step="10" value="${p[f]??''}" placeholder="—" style="width:6.5em;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px"></td>`).join('')}</tr>`).join('')}</tbody></table></div>
