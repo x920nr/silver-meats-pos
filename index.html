@@ -171,6 +171,32 @@ header{background:#fff;color:#111;border-bottom:4px solid #c8102e}header nav but
 :root[data-theme=night] #cats .chip[data-c]:not([data-c=All])::before{box-shadow:0 0 0 1.5px #141414}
 :root[data-theme=night] .tag.mp,:root[data-theme=night] .pill.ok{color:#fff}
 #nightBtn{min-height:40px;padding:6px 10px}
+
+/* ---------- sales dashboard ---------- */
+:root,:root[data-theme]{--card:#fff;--c1:#c8102e;--up:#1a7a40;--down:#b00d28;--m-Beef:#c8102e;--m-Chicken:#d9a300;--m-Goat:#1e6b3a;--m-Camel:#a87a45;--m-Fish:#1565c0;--m-Other:#6b6b6b}
+:root[data-theme=night]{--card:#1f1f1f;--c1:#e5485f;--up:#5cc488;--down:#ff7d8f;--m-Beef:#e5485f;--m-Chicken:#ffc72c;--m-Goat:#4fae74;--m-Camel:#d2a26a;--m-Fish:#5b9be6;--m-Other:#9a9a9a}
+.dbar{gap:8px 10px}.dbar input[type=date]{background:var(--card)}.dact{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-left:auto}
+.seg{display:inline-flex;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:3px}.seg .chip{background:none;border-radius:7px;min-height:38px;padding:6px 14px}.seg .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.dc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;grid-column:span 12}
+.dc h3{font-size:15px;font-weight:700;margin:0 0 12px}.dc h3 small{font-weight:500;color:var(--mute);font-size:13px;margin-left:6px}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}
+.hero{display:flex;flex-direction:column}.hero .lab{color:var(--mute);font-size:15px;font-weight:600}
+.hero .big{font-weight:800;font-size:clamp(36px,4.2vw,50px);line-height:1.1;letter-spacing:-.02em;margin:4px 0 6px;overflow-wrap:anywhere}
+.delta{font-weight:700;font-size:14px}.delta.up{color:var(--up)}.delta.down{color:var(--down)}.delta span{color:var(--mute);font-weight:500}
+.hero dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:auto 0 0;padding-top:16px}.hero dt{color:var(--mute);font-size:13px}.hero dd{margin:0;font-weight:700;font-size:18px}
+.kpi{padding:14px 18px}.kpi span{color:var(--mute);font-size:14px;display:block}.kpi b{display:block;font-size:clamp(20px,2.2vw,26px);font-weight:800;letter-spacing:-.01em;white-space:nowrap}.kpi small{color:var(--mute);font-size:13px}.kpi b.neg{color:var(--down)}
+.cols{position:relative;height:190px;margin:8px 0 0 46px}.cols .g{position:absolute;left:0;right:0;border-top:1px solid var(--line)}.cols .g i{position:absolute;right:100%;top:-9px;margin-right:8px;font:500 12px/18px Montserrat,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+.cols .cw{position:absolute;inset:0;display:flex}.cols .cw button{flex:1 1 0;min-width:0;padding:0;display:flex;align-items:flex-end;justify-content:center;height:100%;border-radius:4px;cursor:default}.cols .cw button[data-goday]{cursor:pointer}
+.cols .cw i{display:block;width:min(24px,calc(100% - 2px));background:var(--c1);border-radius:4px 4px 0 0;pointer-events:none}.cols .cw button:hover,.cols .cw button:focus-visible{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.xl{display:flex;margin:6px 0 0 46px;color:var(--mute);font-size:12px}.xl span{flex:1 1 0;min-width:0;display:flex;justify-content:center;white-space:nowrap;overflow:visible}
+#dtip{position:fixed;z-index:15;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:7px 11px;font-size:13px;line-height:1.35;display:none;max-width:220px}#dtip b{display:block;font-size:15px}
+.bars{display:grid;gap:13px}.bars .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:15px}.bars .r b{font-variant-numeric:tabular-nums}.bars .r small{color:var(--mute);font-size:13px;font-weight:500}.bars .t{grid-column:1/-1;height:10px}.bars .t i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0;background:var(--b,var(--c1))}
+.led{margin:0;font-size:15px}.led div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.led div:first-child{border-top:0;padding-top:0}.led dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.led .sum{border-top:2px solid var(--ink);font-weight:800;font-size:17px}.led .sum dd{font-weight:800}.led .neg dd{color:var(--down)}
+.dc table{font-size:14px}.dc td,.dc th{padding-left:5px;padding-right:5px}.dc th{font-size:13px}.grp .gh th{background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;border-bottom:1px solid var(--line);padding:9px 8px}.grp .gh i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;vertical-align:-1px}.grp .no{color:var(--mute)}.grp td:first-child{padding-left:27px}
+.dc details{margin-top:12px}.dc summary{cursor:pointer;color:var(--mute);font-size:13px;font-weight:600}
+@media(max-width:1050px){.s3{grid-column:span 6}.s4,.s5,.s7,.s8{grid-column:span 12}}
+@media(max-width:760px){.s6{grid-column:span 12}.dash{gap:10px}.dc{padding:14px}.cols{height:150px}.dact{margin-left:0;width:100%}.dbar .btn{flex:1 1 auto;min-height:44px;padding:8px 12px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
@@ -215,15 +241,14 @@ header{background:#fff;color:#111;border-bottom:4px solid #c8102e}header nav but
   </main>
 
   <main id="ord" class="view"><div class="wrap">
-    <div class="toolbar">
-      <label for="day" class="note">Day</label><input type="date" id="day">
+    <div class="toolbar dbar">
+      <span class="seg" id="perBar" role="group" aria-label="Report period"><button class="chip" data-per="day" aria-pressed="true">Day</button><button class="chip" data-per="week" aria-pressed="false">Week</button><button class="chip" data-per="month" aria-pressed="false">Month</button></span>
+      <input type="date" id="day" aria-label="Report date">
       <button class="chip" id="dayToday">Today</button>
       <span class="row" id="brBar" role="group" aria-label="Branch" style="gap:4px;display:none"></span>
-      <span class="row" id="perBar" role="group" aria-label="Report period" style="gap:4px"><button class="chip" data-per="day" aria-pressed="true">Day</button><button class="chip" data-per="week" aria-pressed="false">Week</button><button class="chip" data-per="month" aria-pressed="false">Month</button></span>
-      <span id="closedPill"></span><span class="sp"></span>
-      <button class="btn" id="addExp">+ Expense</button>
-      <button class="btn" id="xlsBtn" type="button" title="Download this report as an Excel file">⬇ Excel</button>
-      <button class="btn pay sm" id="closeDay">End of day report</button>
+      <span class="dact"><span id="closedPill"></span><button class="btn" id="addExp">+ Expense</button>
+      <button class="btn" id="xlsBtn" type="button" title="Download this report as an Excel file">Excel</button>
+      <button class="btn pay sm" id="closeDay">End of day report</button></span>
     </div>
     <div id="ordWrap"></div>
   </div></main>
@@ -856,8 +881,33 @@ function catGroups(R){
 const gq=g=>[g.kg?kg(g.kg):'',g.pc?g.pc+' pc':''].filter(Boolean).join(' + ')||'—';
 function groupTable(R){
   const G=catGroups(R);
-  return `<div class="scroll"><table class="grp"><thead><tr><th>Product</th><th class="n">Qty</th><th class="n">KSh</th><th class="n">Profit</th></tr></thead>${G.map(g=>`<tbody><tr style="background:${g.c=='Chicken'?'#111':'#c8102e'};color:#fff"><th style="color:#fff;padding:10px 8px">${esc(g.c)}</th><th class="n" style="color:#fff">${gq(g)}</th><th class="n" style="color:#fff">${ksh(g.amt)}</th><th class="n" style="color:#fff">${g.amt?ksh(g.profit)+(g.missing?'*':''):'—'}</th></tr>${g.rows.map(r=>`<tr${r.qty?'':' style="color:#9a9a9a"'}><td style="padding-left:18px">${esc(r.n)}</td><td class="n">${r.qty?(r.unit=='kg'?kg(r.qty):r.qty+' pc'):'—'}</td><td class="n">${r.qty?ksh(r.amt):'—'}</td><td class="n">${!r.qty?'—':r.profit==null?'<span title="Add a buying price" style="color:#c8102e">set buying</span>':ksh(r.profit)}</td></tr>`).join('')}</tbody>`).join('')}</table></div>`;
+  return `<div class="scroll"><table class="grp"><thead><tr><th>Product</th><th class="n">Qty</th><th class="n">Sales</th><th class="n">Profit</th></tr></thead>${G.map(g=>`<tbody><tr class="gh"><th><i style="background:var(--m-${esc(g.c)},var(--m-Other))"></i>${esc(g.c)}</th><th class="n">${gq(g)}</th><th class="n">${ksh(g.amt)}</th><th class="n">${g.amt?ksh(g.profit)+(g.missing?'*':''):'—'}</th></tr>${g.rows.map(r=>`<tr${r.qty?'':' class="no"'}><td>${esc(r.n)}</td><td class="n">${r.qty?(r.unit=='kg'?kg(r.qty):r.qty+' pc'):'—'}</td><td class="n">${r.qty?ksh(r.amt):'—'}</td><td class="n">${!r.qty?'—':r.profit==null?'<span class="note">no buying price</span>':ksh(r.profit)}</td></tr>`).join('')}</tbody>`).join('')}</table></div>`;
 }
+/* ---------- sales dashboard parts ---------- */
+const kshShort=n=>n>=1e6?+(n/1e6).toFixed(1)+'M':n>=1e4?+(n/1e3).toFixed(1)+'K':n.toLocaleString('en-KE');
+/* takings of the period before, cut at the same moment when this period is still running */
+function beforeThis(R){if(VIEW!='local')return null;const now=Date.now(),RG=R.RG,d=new Date(selDay+'T12:00');if(RG.a>now)return null;
+  if(per=='day')d.setDate(d.getDate()-1);else if(per=='week')d.setDate(d.getDate()-7);else{d.setDate(1);d.setMonth(d.getMonth()-1)}
+  const P=rangeOf(dk(d),per),live=now<RG.b,end=live?Math.min(P.b,P.a+(now-RG.a)):P.b;
+  const t=(SRC().orders||[]).filter(o=>o.status=='Paid'&&o.time>=P.a&&o.time<end).reduce((x,o)=>x+o.total,0);
+  return {t,label:(per=='day'?(dk(Date.now())==selDay?'yesterday':'the day before'):per=='week'?'the week before':'the month before')+(live?', up to the same time':'')}}
+function deltaHTML(R){const p=beforeThis(R);if(!p||!p.t||!R.paid.length)return '';const c=Math.round((R.net-p.t)/p.t*100);
+  return `<div class="delta ${c>0?'up':c<0?'down':''}">${c>0?'▲ '+c+'% more':c<0?'▼ '+(-c)+'% less':'Same'} <span>${c?'than':'as'} ${p.label} (${ksh(p.t)})</span></div>`}
+function chartHTML(R){let pts=[];
+  if(per=='day'){const h={};R.paid.forEach(o=>{const k=new Date(o.time).getHours();h[k]=h[k]||{n:0,amt:0};h[k].n++;h[k].amt+=o.total});const ks=Object.keys(h).map(Number),lo=Math.min(6,...ks),hi=Math.max(16,...ks),H=k=>(k%12||12)+(k<12?' AM':' PM');
+    for(let k=lo;k<=hi;k++)pts.push({l:(k%12||12)+(k<12?'am':'pm'),t:H(k)+' to '+H((k+1)%24),n:(h[k]||{}).n||0,amt:(h[k]||{}).amt||0})}
+  else for(const d=new Date(R.RG.a);d.getTime()<R.RG.b;d.setDate(d.getDate()+1)){const k=dk(d),x=R.days[k]||{n:0,amt:0};pts.push({l:per=='week'?d.toLocaleDateString('en-KE',{weekday:'short'}):String(d.getDate()),t:d.toLocaleDateString('en-KE',{weekday:'long',day:'numeric',month:'short'}),n:x.n,amt:x.amt,k})}
+  const top=Math.max(...pts.map(x=>x.amt)),title=`<h3>Takings ${per=='day'?'by hour':'by day'}<small>KSh</small></h3>`;
+  if(!(top>0))return title+'<p class="note">No sales to show yet.</p>';
+  const raw=top/4,m=Math.pow(10,Math.floor(Math.log10(raw))),step=[1,2,2.5,5,10].map(x=>x*m).find(x=>x>=raw&&x>=1),n=Math.ceil(top/step-1e-9),max=step*n,each=pts.length>16?5:pts.length>9?2:1;
+  return title+`<div class="cols">${Array.from({length:n+1},(_,i)=>`<div class="g" style="bottom:${i/n*100}%"><i>${kshShort(step*i)}</i></div>`).join('')}<div class="cw">${pts.map(x=>`<button type="button" data-tv="${ksh(x.amt)}" data-tl="${esc(x.t)} · ${x.n} sale${x.n==1?'':'s'}"${x.k?` data-goday="${x.k}"`:''} aria-label="${esc(x.t)}: ${ksh(x.amt)}, ${x.n} sale${x.n==1?'':'s'}"><i style="height:${x.amt/max*100}%"></i></button>`).join('')}</div></div>
+  <div class="xl" aria-hidden="true">${pts.map((x,i)=>`<span>${per=='month'?(i==0||(i+1)%5==0?x.l:''):i%each?'':x.l}</span>`).join('')}</div>
+  ${per=='day'?`<details><summary>Show as a table</summary><div class="scroll"><table><thead><tr><th>Hour</th><th class="n">Sales</th><th class="n">KSh</th></tr></thead><tbody>${pts.filter(x=>x.n).map(x=>`<tr><td>${x.t}</td><td class="n">${x.n}</td><td class="n">${ksh(x.amt)}</td></tr>`).join('')}</tbody></table></div></details>`:'<p class="note" style="margin:10px 0 0">Tap a bar to open that day.</p>'}`}
+const barsHTML=(rows,none)=>{const m=Math.max(0,...rows.map(r=>r.v)),t=rows.reduce((a,r)=>a+r.v,0);return m>0?`<div class="bars">${rows.filter(r=>r.v>0).map(r=>`<div class="r"><span>${esc(r.l)}${r.s?` <small>${esc(r.s)}</small>`:''}</span><b>${ksh(r.v)} <small>${Math.round(r.v/t*100)}%</small></b><div class="t"><i style="width:${r.v/m*100}%${r.c?';--b:'+r.c:''}"></i></div></div>`).join('')}</div>`:`<p class="note">${none}</p>`};
+const ledHTML=rows=>`<dl class="led">${rows.map(([l,v,c])=>`<div class="${c||''}${v<0?' neg':''}"><dt>${l}</dt><dd>${typeof v=='number'?ksh(v):v}</dd></div>`).join('')}</dl>`;
+{const tip=document.createElement('div');tip.id='dtip';document.body.appendChild(tip);
+ const on=e=>{const b=e.target.closest&&e.target.closest('[data-tv]');if(!b){tip.style.display='none';return}tip.textContent='';const v=document.createElement('b');v.textContent=b.dataset.tv;tip.append(v,b.dataset.tl);tip.style.display='block';const r=b.getBoundingClientRect(),bar=b.firstElementChild.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px';tip.style.top=Math.max(6,bar.top-h-8)+'px'};
+ ['pointermove','focusin','pointerdown'].forEach(t=>document.addEventListener(t,on));document.addEventListener('focusout',()=>tip.style.display='none');document.addEventListener('scroll',()=>tip.style.display='none',true);document.addEventListener('click',()=>setTimeout(()=>{if(!document.querySelector('[data-tv]:hover'))tip.style.display='none'}))}
 function renderOrders(){
   $('day').value=selDay;document.querySelectorAll('#perBar [data-per]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.per==per));
   renderBrBar();const remote=VIEW!='local';if(remote)ensureRemote();
@@ -866,18 +916,30 @@ function renderOrders(){
   $('closeDay').textContent=per=='day'?'End of day report':per=='week'?'Week report':'Month report';
   $('closedPill').innerHTML=cl?`<span class="pill ok">Closed by ${esc(cl.by)} at ${hm(cl.at)}</span>`:'';
   const when=per=='day'?(isToday?'today':'on '+R.RG.label):'· '+R.RG.label;
-  const st=(v,l,c)=>`<div class="stat"><b${c?` style="color:${c}"`:""}>${v}</b><span>${l}</span></div>`;
   const exRows=R.exps.slice().sort((a,b)=>b.time-a.time).map(e=>`<tr><td style="white-space:nowrap">${new Date(e.time).toLocaleDateString('en-KE',{day:'numeric',month:'short'})}</td><td>${esc(e.cat)}${e.note?' <span class="note">· '+esc(e.note)+'</span>':''}</td><td>${esc(e.from=='Cash'?'Drawer':e.from)}</td><td class="n">${ksh(e.amount)}</td><td class="n">${remote?'<span class="note">'+esc(brName(e.br))+'</span>':`<button class="link" data-exdel="${e.id}">Delete</button>`}</td></tr>`).join('');
   const dayRows=Object.entries(R.days).sort((a,b)=>a[0]<b[0]?-1:1).map(([k,d])=>`<tr><td><button class="link" data-goday="${k}">${new Date(k+'T12:00').toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'})}</button></td><td class="n">${d.n}</td><td class="n">${ksh(d.amt)}</td><td class="n">${ksh(d.profit)}</td><td class="n">${d.exp?ksh(d.exp):'—'}</td><td class="n"><b>${ksh(d.profit-d.exp)}</b></td></tr>`).join('');
-  const brTable=remote&&VIEW=='all'?`<h3>Branches</h3><div class="scroll" style="margin-bottom:18px"><table><thead><tr><th>Branch</th><th class="n">Sales</th><th class="n">KSh</th><th class="n">Cash</th><th class="n">M-Pesa</th><th class="n">Credit</th><th class="n">Profit</th></tr></thead><tbody>${BRANCHES.map(b=>{const x=R.byBr[b.id]||{n:0,net:0,cash:0,mp:0,credit:0,profit:0};return `<tr><td><button class="link" data-vw="${b.id}">${esc(b.name)}</button> <span class="note">${esc(b.short)}</span></td><td class="n">${x.n}</td><td class="n"><b>${ksh(x.net)}</b></td><td class="n">${ksh(x.cash)}</td><td class="n">${ksh(x.mp)}</td><td class="n">${ksh(x.credit)}</td><td class="n">${ksh(x.profit)}</td></tr>`}).join('')}</tbody></table></div>`:'';
-  const remoteNote=remote?`<p class="note" style="margin:-8px 0 14px">${REMOTE.loading?'⏳ Loading branch sales…':REMOTE.err?'⚠️ '+esc(REMOTE.err):'Branch sales from the online database · updated '+(REMOTE.at?hm(REMOTE.at):'—')} <button class="link" id="rfRemote">Refresh</button></p>`:'';
-  $('ordWrap').innerHTML=`${remoteNote}<h2>${remote?esc(VIEW=='all'?'All branches':brName(VIEW))+': ':''}${R.paid.length?`${ksh(R.net)} from ${R.paid.length} sale${R.paid.length==1?'':'s'} ${when}`:`No sales ${per=='day'?(isToday?'yet today':'on '+R.RG.label):'· '+R.RG.label}`}</h2>
-  <div class="stats">${st(ksh(R.cash),'Cash in drawer')}${st(ksh(R.mp),'M-Pesa')}${R.credit?st(ksh(R.credit),'Sold on credit (deni)'):''}${R.payCash+R.payMp?st(ksh(R.payCash+R.payMp),'Debt payments received'):''}${st(ksh(R.profit),'Profit on meat'+(R.knownT?' ('+Math.round(R.profit/Math.max(1,R.knownT)*100)+'%)':'')+(R.missingT?' *':''))}${st(ksh(R.expT),'Expenses')}${R.wasteT?st(ksh(R.wasteT),'Meat lost (waste)','#c8102e'):''}${st(ksh(R.netProfit),'Net profit (after expenses'+(R.wasteT?' and waste':'')+')',R.netProfit<0?'#c8102e':'')}${R.stockT?st(ksh(R.stockT),'Stock bought'):''}${R.supT?st(ksh(R.supT),'Paid to suppliers (deni)'):''}${st(kg(R.beefKg),'Beef sold')}${st(kg(R.chKg),'Chicken sold by weight')}${st(ksh(R.net-R.whole),'Retail')}${st(ksh(R.whole),'Wholesale ('+R.wholeN+')')}${R.ref.length?st(ksh(R.refAmt),R.ref.length+' refunded'):''}</div>
-  ${brTable}<div class="two"><div><h3>Sales by product</h3>${groupTable(R)}${R.missingT?`<p class="note">* ${ksh(R.missingT)} of sales have no buying price yet, so their profit is not counted. Add buying prices on the Products tab.</p>`:''}
-  <h3 style="margin-top:22px">Expenses</h3>${exRows?`<div class="scroll"><table><thead><tr><th>Date</th><th>Expense</th><th>Paid from</th><th class="n">KSh</th><th></th></tr></thead><tbody>${exRows}</tbody></table></div>`:'<p class="note">No expenses here. Tap <b>+ Expense</b> to add rent, wages, transport and so on.</p>'}${lossTable(R)}</div>
-  <div>${per=='day'?`<h3>Receipts</h3>${R.all.length?`<div class="scroll"><table><thead><tr><th>#</th><th>Time</th><th>Cashier</th><th>Paid by</th><th class="n">Total</th><th></th></tr></thead><tbody>
+  const brTable=remote&&VIEW=='all'?`<section class="dc"><h3>Branches</h3><div class="scroll"><table><thead><tr><th>Branch</th><th class="n">Sales</th><th class="n">KSh</th><th class="n">Cash</th><th class="n">M-Pesa</th><th class="n">Credit</th><th class="n">Profit</th></tr></thead><tbody>${BRANCHES.map(b=>{const x=R.byBr[b.id]||{n:0,net:0,cash:0,mp:0,credit:0,profit:0};return `<tr><td><button class="link" data-vw="${b.id}">${esc(b.name)}</button> <span class="note">${esc(b.short)}</span></td><td class="n">${x.n}</td><td class="n"><b>${ksh(x.net)}</b></td><td class="n">${ksh(x.cash)}</td><td class="n">${ksh(x.mp)}</td><td class="n">${ksh(x.credit)}</td><td class="n">${ksh(x.profit)}</td></tr>`}).join('')}</tbody></table></div></section>`:'';
+  const remoteNote=remote?`<p class="note" style="margin:0 0 14px">${REMOTE.loading?'⏳ Loading branch sales…':REMOTE.err?'⚠️ '+esc(REMOTE.err):'Branch sales from the online database · updated '+(REMOTE.at?hm(REMOTE.at):'—')} <button class="link" id="rfRemote">Refresh</button></p>`:'';
+  const pay={Cash:0,mp:0,Credit:0};R.paid.forEach(o=>{if(o.method=='Split'){pay.Cash+=+o.split.cash||0;pay.mp+=+o.split.mp||0}else if(o.method=='M-Pesa')pay.mp+=o.total;else if(o.method=='Credit')pay.Credit+=o.total;else pay.Cash+=o.total});
+  const kpi=(l,v,sub,neg)=>`<section class="dc s3 kpi"><span>${l}</span><b${neg?' class="neg"':''}>${ksh(v)}</b><small>${sub}</small></section>`,nS=R.paid.length;
+  const margin=R.knownT?Math.round(R.profit/Math.max(1,R.knownT)*100):null,star=R.missingT?' *':'',debt=R.payCash+R.payMp;
+  const head=(remote?esc(VIEW=='all'?'All branches':brName(VIEW))+', ':'')+(isToday?'today':per=='day'?R.RG.label:(per=='week'?'week of ':'')+R.RG.label);
+  $('ordWrap').innerHTML=`${remoteNote}<div class="dash">
+  <section class="dc s4 hero"><span class="lab">Takings · ${head}</span><div class="big">${ksh(R.net)}</div>${deltaHTML(R)}<dl><div><dt>Sales</dt><dd>${nS}</dd></div><div><dt>Average sale</dt><dd>${nS?ksh(R.net/nS):'—'}</dd></div><div><dt>Beef sold</dt><dd>${kg(R.beefKg)}</dd></div><div><dt>Chicken by weight</dt><dd>${kg(R.chKg)}</dd></div></dl></section>
+  <section class="dc s8">${chartHTML(R)}</section>
+  ${kpi('Cash in drawer',R.cash,'after cash paid out',R.cash<0)}${kpi('M-Pesa',R.mp,'after M-Pesa paid out',R.mp<0)}${kpi('Sold on credit (deni)',R.credit,debt?ksh(debt)+' deni paid back':'no deni paid back')}${kpi('Net profit'+star,R.netProfit,'after expenses'+(R.wasteT?' and waste':''),R.netProfit<0)}
+  ${brTable}
+  <section class="dc s4"><h3>How customers paid</h3>${barsHTML([{l:'Cash',v:pay.Cash},{l:'M-Pesa',v:pay.mp},{l:'Credit (deni)',v:pay.Credit}],'No sales yet.')}</section>
+  <section class="dc s4"><h3>Meat sold</h3>${barsHTML(catGroups(R).map(g=>({l:g.c,s:gq(g),v:g.amt})),'No sales yet.')}</section>
+  <section class="dc s4"><h3>Profit</h3>${ledHTML([['Profit on meat'+(margin==null?'':' ('+margin+'%)')+star,R.profit],['Expenses',R.expT?-R.expT:0],['Meat lost (waste)',R.wasteT?-R.wasteT:0],['Net profit'+star,R.netProfit,'sum']])}</section>
+  <section class="dc s6"><h3>Cashiers</h3>${barsHTML(Object.entries(R.staff).sort((a,b)=>b[1].amt-a[1].amt).map(([n,x])=>({l:n,s:x.n+' sale'+(x.n==1?'':'s'),v:x.amt})),'No sales yet.')}</section>
+  <section class="dc s6"><h3>Other money</h3>${ledHTML([['Retail sales',R.net-R.whole],['Wholesale sales ('+R.wholeN+')',R.whole],['Stock bought',R.stockT],['Paid to suppliers (deni)',R.supT],['Refunds ('+R.ref.length+')',R.refAmt]])}</section>
+  <section class="dc s6"><h3>Sales by product</h3>${groupTable(R)}${R.missingT?`<p class="note">* ${ksh(R.missingT)} of sales have no buying price yet, so their profit is not counted. Add buying prices on the Products tab.</p>`:''}</section>
+  <section class="dc s6">${per=='day'?`<h3>Receipts</h3>${R.all.length?`<div class="scroll"><table><thead><tr><th>#</th><th>Time</th><th>Cashier</th><th>Paid by</th><th class="n">Total</th><th></th></tr></thead><tbody>
   ${R.all.slice().sort((a,b)=>b.time-a.time).map(o=>`<tr><td>${remote?'<span class="note">'+esc(brName(o.br))+'</span> ':''}${o.no}</td><td style="white-space:nowrap">${hm(o.time)}</td><td>${esc(o.cashier||'—')}</td><td><span class="tag ${o.status=='Refunded'?'ref':o.method=='M-Pesa'?'mp':''}">${o.status=='Refunded'?'Refunded':o.method=='Split'?'Cash + M-Pesa':o.method}</span>${o.customer&&o.mode!='wholesale'?' '+esc(o.customer):''}${o.mode=='wholesale'?` <span class="tag" style="background:#111;color:#fff">Wholesale</span>${o.customer?' '+esc(o.customer):''}`:''}</td><td class="n">${ksh(o.total)}</td><td class="n"><button class="link" data-view="${o.no}" data-vid="${esc(o.id||'')}">View</button>${o.status=='Paid'&&!remote?`<button class="link" data-refund="${o.no}">Refund</button>`:''}</td></tr>`).join('')}
-  </tbody></table></div>`:'<p class="note">No receipts for this day.</p>'}`:`<h3>Day by day</h3>${dayRows?`<div class="scroll"><table><thead><tr><th>Day</th><th class="n">Sales</th><th class="n">KSh</th><th class="n">Profit</th><th class="n">Expenses</th><th class="n">Net</th></tr></thead><tbody>${dayRows}</tbody></table></div><p class="note">Tap a day to open it.</p>`:'<p class="note">No sales in this period.</p>'}`}</div></div>`;
+  </tbody></table></div>`:'<p class="note">No receipts for this day.</p>'}`:`<h3>Day by day</h3>${dayRows?`<div class="scroll"><table><thead><tr><th>Day</th><th class="n">Sales</th><th class="n">KSh</th><th class="n">Profit</th><th class="n">Expenses</th><th class="n">Net</th></tr></thead><tbody>${dayRows}</tbody></table></div><p class="note">Tap a day to open it.</p>`:'<p class="note">No sales in this period.</p>'}`}</section>
+  <section class="dc s5"><h3>Expenses</h3>${exRows?`<div class="scroll"><table><thead><tr><th>Date</th><th>Expense</th><th>Paid from</th><th class="n">KSh</th><th></th></tr></thead><tbody>${exRows}</tbody></table></div>`:'<p class="note">No expenses here. Tap <b>+ Expense</b> to add rent, wages, transport and so on.</p>'}</section>
+  <section class="dc s7">${lossTable(R)}</section></div>`;
 }
 function zText(day){
   const R=report(day),w=34,row=(a,b)=>a+' '.repeat(Math.max(1,w-a.length-b.length))+b,cl=per=='day'?S.closes[day]:null;
@@ -1203,10 +1265,10 @@ $('siRows').onclick=e=>{const id=e.target.dataset.sidel;if(!id)return;const x=S.
 
 /* ---------- meat loss ---------- */
 const qf=(q,u)=>u=='kg'?kg(q):(+q.toFixed(2))+' pc';
-function lossTable(R){if(!R.loss.length)return `<h3 style="margin-top:22px">Meat loss</h3><p class="note">No stock in or waste recorded here. Use <b>+ Stock in</b>, <b>− Waste / loss</b> and <b>✓ Count stock</b> on the Products tab to see how much meat is lost.</p>`;
+function lossTable(R){if(!R.loss.length)return `<h3>Meat loss</h3><p class="note">No stock in or waste recorded here. Use <b>+ Stock in</b>, <b>− Waste / loss</b> and <b>✓ Count stock</b> on the Products tab to see how much meat is lost.</p>`;
   const rows=R.loss.map(r=>{const pc=r.bought?r.lost/r.bought*100:null,why=Object.entries(r.why).map(([k,v])=>esc(k)+' '+qf(v,r.unit)).join(' · ');
     return `<tr><td>${esc(r.n)}${why?'<br><span class="note">'+why+'</span>':''}</td><td class="n">${r.bought?qf(r.bought,r.unit):'—'}</td><td class="n">${r.sold?qf(r.sold,r.unit):'—'}</td><td class="n">${r.lost?qf(r.lost,r.unit):'—'}</td><td class="n">${pc==null?'—':`<b${pc>=5?' style="color:#c8102e"':''}>${pc.toFixed(1)}%</b>`}</td><td class="n">${r.value?ksh(r.value):'—'}</td></tr>`}).join('');
-  return `<h3 style="margin-top:22px">Meat loss</h3><div class="scroll"><table><thead><tr><th>Product</th><th class="n">Bought</th><th class="n">Sold</th><th class="n">Lost</th><th class="n">Loss %</th><th class="n">KSh lost</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Loss % = meat lost ÷ meat bought in this period. Red means 5% or more, so check that product. Record waste with <b>− Waste / loss</b> and do <b>✓ Count stock</b> often, so the numbers are true.</p>`}
+  return `<h3>Meat loss</h3><div class="scroll"><table><thead><tr><th>Product</th><th class="n">Bought</th><th class="n">Sold</th><th class="n">Lost</th><th class="n">Loss %</th><th class="n">KSh lost</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Loss % = meat lost ÷ meat bought in this period. Red means 5% or more, so check that product. Record waste with <b>− Waste / loss</b> and do <b>✓ Count stock</b> often, so the numbers are true.</p>`}
 function addWaste(p,q,reason,note){const c=p.cost??null,x={id:'w'+Date.now()+Math.floor(Math.random()*1000),br:S.branch||'',time:Date.now(),prodId:p.id,name:p.name,unit:p.unit,qty:r3(q),reason,note:note||'',cost:c,value:c==null?0:Math.round(q*c),by:S.cashier};
   S.wastes.push(x);if(tracked(p))p.stock=r3(p.stock-q);logA('Waste',p.name+' −'+qf(q,p.unit)+' · '+reason);return x}
 function openWs(){$('wsProd').innerHTML=byCat(S.products).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$('wsQty').value='';$('wsNote').value='';$('wsWhy').selectedIndex=0;wsFill();$('wsM').classList.add('on');$('wsQty').focus()}
