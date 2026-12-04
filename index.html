@@ -183,7 +183,9 @@ header{background:#fff;color:#111;border-bottom:4px solid #c8102e}header nav but
 .s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}
 .hero{display:flex;flex-direction:column}.hero .lab{color:var(--mute);font-size:15px;font-weight:600}
 .hero .big{font-weight:800;font-size:clamp(36px,4.2vw,50px);line-height:1.1;letter-spacing:-.02em;margin:4px 0 6px;overflow-wrap:anywhere}
-.delta{font-weight:700;font-size:14px}.delta.up{color:var(--up)}.delta.down{color:var(--down)}.delta span{color:var(--mute);font-weight:500}
+.delta{font-weight:700;font-size:14px}.delta.up{color:var(--up)}.delta.down{color:var(--down)}
+.tgt{margin:10px 0 0}.tgt small{display:block;color:var(--mute);font-size:13px;margin-top:5px}.tgt small b{color:var(--ink,inherit)}
+.tgtbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.tgtbar i{display:block;height:100%;background:var(--c1);border-radius:6px}.delta span{color:var(--mute);font-weight:500}
 .hero dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:auto 0 0;padding-top:16px}.hero dt{color:var(--mute);font-size:13px}.hero dd{margin:0;font-weight:700;font-size:18px}
 .kpi{padding:14px 18px}.kpi span{color:var(--mute);font-size:14px;display:block}.kpi b{display:block;font-size:clamp(20px,2.2vw,26px);font-weight:800;letter-spacing:-.01em;white-space:nowrap}.kpi small{color:var(--mute);font-size:13px}.kpi b.neg{color:var(--down)}
 .cols{position:relative;height:190px;margin:8px 0 0 46px}.cols .g{position:absolute;left:0;right:0;border-top:1px solid var(--line)}.cols .g i{position:absolute;right:100%;top:-9px;margin-right:8px;font:500 12px/18px Montserrat,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -198,7 +200,7 @@ header{background:#fff;color:#111;border-bottom:4px solid #c8102e}header nav but
 @media(max-width:1050px){.s3{grid-column:span 6}.s4,.s5,.s7,.s8{grid-column:span 12}}
 @media(max-width:760px){.s6{grid-column:span 12}.dash{gap:10px}.dc{padding:14px}.cols{height:150px}.dact{margin-left:0;width:100%}.dbar .btn{flex:1 1 auto;min-height:44px;padding:8px 12px}}
 
-.pst{font-size:13px;font-weight:700;color:var(--up)}.pst.due{color:var(--down)}
+.pst{font-size:13px;font-weight:700;color:var(--up)}.pst.due{color:var(--down);font-size:13px;font-weight:700;font-family:inherit;line-height:1.4;letter-spacing:0;margin:0;white-space:normal}
 /* ---------- products page ---------- */
 #menu h2{font:800 26px/1.2 Montserrat,system-ui,sans-serif;letter-spacing:-.01em;margin:0}
 .ph{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}.ph .dact{margin-left:auto}
@@ -338,6 +340,8 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
     <div class="scroll"><table><thead><tr><th>Supplier</th><th class="n">You owe</th><th>Last payment</th><th></th></tr></thead><tbody id="supRows"></tbody></table></div></section>
     <section class="dc"><h3>Stock received<small>last 30</small></h3>
     <div class="scroll"><table><thead><tr><th>Date</th><th>Product</th><th class="n">Qty</th><th class="n">Cost</th><th>Supplier</th><th>Paid from</th><th></th></tr></thead><tbody id="siRows"></tbody></table></div></section>
+    <section class="dc"><h3>Price changes<small>last 40</small></h3>
+    <div class="scroll" style="max-height:420px"><table><thead><tr><th>Date</th><th>Product</th><th>Price</th><th class="n">Old</th><th class="n">New</th><th class="n">Change</th><th>By</th></tr></thead><tbody id="phRows"></tbody></table></div><p class="note" style="margin:6px 0 0">Red ▲ = buying price went up. Check if your selling price still gives profit.</p></section>
     <section class="dc"><h3>Cutting into parts<small>last 30</small></h3><p id="ctAvg" style="margin:0 0 10px"></p>
     <div class="scroll"><table><thead><tr><th>Date</th><th>Cut</th><th>Parts made</th><th class="n">Parts kg</th><th class="n">Yield</th><th></th></tr></thead><tbody id="ctRows"></tbody></table></div></section>
     <section class="dc" id="mvCard" style="display:none"><h3>Stock moved between branches<small>last 30</small></h3>
@@ -391,6 +395,7 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
         <label>Manager WhatsApp<input id="sMgrWa" maxlength="16" inputmode="tel" placeholder="07…"></label>
         <label>Opening hours<input id="sHours" maxlength="60" placeholder="e.g. Open 6:00 AM – 4:00 PM"></label>
         <label>Ask about wholesale price from (kg)<input id="sWkg" type="number" min="0" step="1" inputmode="numeric" placeholder="10 (0 = never ask)"></label>
+<label>Daily sales target (KSh)<input id="sTgt" type="number" min="0" step="500" inputmode="numeric" placeholder="e.g. 50000 (empty = no target)"></label><div id="sTgtBr"></div>
         <label>KRA PIN (optional)<input id="sPin" maxlength="15" style="text-transform:uppercase"></label>
         <label>M-Pesa number (till, paybill or phone)<input id="sTill" maxlength="20" inputmode="numeric"></label>
         <label>VAT % on sales<input id="sTax" type="number" step="1" min="0" max="30"></label>
@@ -770,6 +775,10 @@ if(!S.v7){ /* upgrade: remove the demo sales and demo till number from the first
   S.cashier=S.cashier||S.staff[0];
 }
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};if(typeof scheduleCloud=='function')scheduleCloud();try{renderAlertBadge()}catch(e){};try{if(typeof syncSoon=='function')syncSoon()}catch(e){}};
+function priceLog(name,f,old,nv,why){old=old==null||old===''?null:+old;nv=nv==null||nv===''?null:+nv;if(old===nv)return;if(!S.priceHist)S.priceHist=[];S.priceHist.push({t:Date.now(),by:S.cashier||'',name,f,old,nv,why:why||''});if(S.priceHist.length>2000)S.priceHist.splice(0,S.priceHist.length-2000)}
+function renderPH(){const PL={price:'Retail',wprice:'Wholesale',cost:'Buying'},L=(S.priceHist||[]).slice(-40).reverse();
+  $('phRows').innerHTML=L.length?L.map(h=>{const ch=h.old>0&&h.nv!=null?(h.nv-h.old)/h.old*100:null,col=ch&&h.f=='cost'?` style="color:var(${ch>0?'--down':'--up'});font-weight:700"`:'';
+    return `<tr><td style="white-space:nowrap">${new Date(h.t).toLocaleDateString('en-KE',{day:'numeric',month:'short'})} <span class="note">${hm(h.t)}</span></td><td>${esc(h.name)}</td><td>${PL[h.f]||esc(h.f)}</td><td class="n">${h.old==null?'—':ksh(h.old)}</td><td class="n"><b>${h.nv==null?'—':ksh(h.nv)}</b></td><td class="n"${col}>${ch==null?'':(ch>0?'▲ +':'▼ ')+Math.round(ch)+'%'}</td><td>${esc(h.by||'')}<div class="note">${esc(h.why||'')}</div></td></tr>`}).join(''):'<tr><td colspan="7" class="note">No price changes yet. When a price changes here, by stock in, by cutting or from the owner, it shows in this list.</td></tr>'}
 function logA(a,d){if(!S.log)S.log=[];S.log.push({t:Date.now(),by:S.cashier||'',a,d:d||''});if(S.log.length>3000)S.log.splice(0,S.log.length-3000)}
 if(!S.phone)S.phone='0794 506 667';
 if(S.hours==null)S.hours='Open 6:00 AM – 4:00 PM';
@@ -781,7 +790,7 @@ save();
 let cat='All',q='',method='Cash',undo=null,lastOrder=null,tt,wItem=null,wMode='kg',wEdit=-1,selDay=dk(Date.now()),cfFn=null,per='day';
 const prod=id=>S.products.find(p=>p.id==id);
 if(!S.mode)S.mode='retail';
-if(!S.customers)S.customers=[];if(!S.payments)S.payments=[];if(!S.expenses)S.expenses=[];if(!S.supPays)S.supPays=[];if(!S.log)S.log=[];if(!S.stockIns)S.stockIns=[];if(!S.wastes)S.wastes=[];if(!S.cashCounts)S.cashCounts=[];if(!S.cuts)S.cuts=[];if(!S.transfers)S.transfers=[];if(!S.trIn)S.trIn=[];S.products.forEach(p=>{if(p.img&&!p.imgT)p.imgT=Date.now()});if(S.lockMin==null)S.lockMin=5;
+if(!S.customers)S.customers=[];if(!S.payments)S.payments=[];if(!S.expenses)S.expenses=[];if(!S.supPays)S.supPays=[];if(!S.log)S.log=[];if(!S.stockIns)S.stockIns=[];if(!S.wastes)S.wastes=[];if(!S.cashCounts)S.cashCounts=[];if(!S.cuts)S.cuts=[];if(!S.transfers)S.transfers=[];if(!S.priceHist){S.priceHist=[];(S.log||[]).forEach(x=>{if(x.a!='Product changed')return;const m=/^(.*): (retail|wholesale|buying) price (.+?) → (.+)$/.exec(x.d||'');if(!m)return;const v=t=>t=='—'||isNaN(+t)?null:+t;S.priceHist.push({t:x.t,by:x.by,name:m[1],f:{retail:'price',wholesale:'wprice',buying:'cost'}[m[2]],old:v(m[3]),nv:v(m[4]),why:'Products page'})})}if(!S.trIn)S.trIn=[];S.products.forEach(p=>{if(p.img&&!p.imgT)p.imgT=Date.now()});if(S.lockMin==null)S.lockMin=5;
 const wp=p=>S.mode=='wholesale'&&p.wprice?p.wprice:p.price;
 const inCart=id=>S.cart.filter(l=>l.id==id).reduce((s,l)=>s+l.qty,0);
 function sums(items,disc,tax){
@@ -1024,6 +1033,12 @@ function beforeThis(R){if(VIEW!='local')return null;const now=Date.now(),RG=R.RG
   const P=rangeOf(dk(d),per),live=now<RG.b,end=live?Math.min(P.b,P.a+(now-RG.a)):P.b;
   const t=(SRC().orders||[]).filter(o=>o.status=='Paid'&&o.time>=P.a&&o.time<end).reduce((x,o)=>x+o.total,0);
   return {t,label:(per=='day'?(dk(Date.now())==selDay?'yesterday':'the day before'):per=='week'?'the week before':'the month before')+(live?', up to the same time':'')}}
+function brList(){try{return BRANCHES||[]}catch(e){return []}}
+/* sales target: daily target x days in the period */
+function tgtDay(id){return id==null||id==S.branch?+S.target||0:+(S.brTargets||{})[id]||0}
+function tgtOf(R,id){const n=Math.max(1,Math.round((R.RG.b-R.RG.a)/864e5));let t;if(id!==undefined)t=tgtDay(id);else if(VIEW=='local')t=tgtDay(null);else if(VIEW=='all')t=brList().reduce((a,b)=>a+tgtDay(b.id),0);else t=tgtDay(VIEW);return t*n}
+function tgtHTML(R,net){const t=tgtOf(R);if(!t)return '';const p=net/t*100,left=t-net;
+  return `<div class="tgt"><div class="tgtbar"><i style="width:${Math.max(0,Math.min(100,p))}%${p>=100?';background:var(--up)':''}"></i></div><small>${p>=100?'<b style="color:var(--up)">✓ Target reached.</b> ':''}<b>${Math.round(p)}%</b> of the ${per=='day'?'daily':per=='week'?'weekly':'monthly'} target ${ksh(t)}${left>0?' · <b>'+ksh(left)+'</b> to go':''}${(()=>{const now=Date.now();if(per=='day'||!(now>=R.RG.a&&now<R.RG.b)||p>=100)return '';const n=Math.max(1,Math.round((R.RG.b-R.RG.a)/864e5)),due=t/n*Math.ceil((now-R.RG.a)/864e5),g=net-due;return '<br>By today you should have '+ksh(due)+': '+(g>=0?'<b style="color:var(--up)">ahead by '+ksh(g)+'</b>':'<b style="color:var(--down)">behind by '+ksh(-g)+'</b>')})()}</small></div>`}
 function deltaHTML(R){const p=beforeThis(R);if(!p||!p.t||!R.paid.length)return '';const c=Math.round((R.net-p.t)/p.t*100);
   return `<div class="delta ${c>0?'up':c<0?'down':''}">${c>0?'▲ '+c+'% more':c<0?'▼ '+(-c)+'% less':'Same'} <span>${c?'than':'as'} ${p.label} (${ksh(p.t)})</span></div>`}
 function chartHTML(R){let pts=[];
@@ -1051,21 +1066,22 @@ function renderOrders(){
   const when=per=='day'?(isToday?'today':'on '+R.RG.label):'· '+R.RG.label;
   const exRows=R.exps.slice().sort((a,b)=>b.time-a.time).map(e=>`<tr><td style="white-space:nowrap">${new Date(e.time).toLocaleDateString('en-KE',{day:'numeric',month:'short'})}</td><td>${esc(e.cat)}${e.note?' <span class="note">· '+esc(e.note)+'</span>':''}</td><td>${esc(e.from=='Cash'?'Drawer':e.from)}</td><td class="n">${ksh(e.amount)}</td><td class="n">${remote?'<span class="note">'+esc(brName(e.br))+'</span>':`<button class="link" data-exdel="${e.id}">Delete</button>`}</td></tr>`).join('');
   const dayRows=Object.entries(R.days).sort((a,b)=>a[0]<b[0]?-1:1).map(([k,d])=>`<tr><td><button class="link" data-goday="${k}">${new Date(k+'T12:00').toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'})}</button></td><td class="n">${d.n}</td><td class="n">${ksh(d.amt)}</td><td class="n">${ksh(d.profit)}</td><td class="n">${d.exp?ksh(d.exp):'—'}</td><td class="n"><b>${ksh(d.profit-d.exp)}</b></td></tr>`).join('');
-  const brTable=remote&&VIEW=='all'?`<section class="dc"><h3>Branches</h3><div class="scroll"><table><thead><tr><th>Branch</th><th class="n">Sales</th><th class="n">KSh</th><th class="n">Cash</th><th class="n">M-Pesa</th><th class="n">Credit</th><th class="n">Profit</th>${per=='day'?'<th class="n">Cash count</th>':''}</tr></thead><tbody>${BRANCHES.map(b=>{const cc=per=='day'?(SRC().cashCounts||[]).filter(y=>y.br==b.id&&y.day==selDay).pop():null,x=R.byBr[b.id]||{n:0,net:0,cash:0,mp:0,credit:0,profit:0};return `<tr><td><button class="link" data-vw="${b.id}">${esc(b.name)}</button> <span class="note">${esc(b.short)}</span></td><td class="n">${x.n}</td><td class="n"><b>${ksh(x.net)}</b></td><td class="n">${ksh(x.cash)}</td><td class="n">${ksh(x.mp)}</td><td class="n">${ksh(x.credit)}</td><td class="n">${ksh(x.profit)}</td>${per=='day'?`<td class="n"${cc&&cc.diff<0?' style="color:var(--down);font-weight:700"':''}>${cc?shortTxt(cc):'<span class="note">not closed</span>'}</td>`:''}</tr>`}).join('')}</tbody></table></div></section>`:'';
+  const brTable=remote&&VIEW=='all'?`<section class="dc"><h3>Branches</h3><div class="scroll"><table><thead><tr><th>Branch</th><th class="n">Sales</th><th class="n">KSh</th><th class="n">Cash</th><th class="n">M-Pesa</th><th class="n">Credit</th><th class="n">Profit</th><th class="n">Target</th>${per=='day'?'<th class="n">Cash count</th>':''}</tr></thead><tbody>${BRANCHES.map(b=>{const cc=per=='day'?(SRC().cashCounts||[]).filter(y=>y.br==b.id&&y.day==selDay).pop():null,x=R.byBr[b.id]||{n:0,net:0,cash:0,mp:0,credit:0,profit:0};return `<tr><td><button class="link" data-vw="${b.id}">${esc(b.name)}</button> <span class="note">${esc(b.short)}</span></td><td class="n">${x.n}</td><td class="n"><b>${ksh(x.net)}</b></td><td class="n">${ksh(x.cash)}</td><td class="n">${ksh(x.mp)}</td><td class="n">${ksh(x.credit)}</td><td class="n">${ksh(x.profit)}</td><td class="n">${(t=>t?`<b style="color:var(${x.net>=t?'--up':'--down'})">${Math.round(x.net/t*100)}%</b> <span class="note">of ${ksh(t)}</span>`:'<span class="note">—</span>')(tgtOf(R,b.id))}</td>${per=='day'?`<td class="n"${cc&&cc.diff<0?' style="color:var(--down);font-weight:700"':''}>${cc?shortTxt(cc):'<span class="note">not closed</span>'}</td>`:''}</tr>`}).join('')}</tbody></table></div></section>`:'';
   const remoteNote=remote?`<p class="note" style="margin:0 0 14px">${REMOTE.loading?'⏳ Loading branch sales…':REMOTE.err?'⚠️ '+esc(REMOTE.err):'Branch sales from the online database · updated '+(REMOTE.at?hm(REMOTE.at):'—')} <button class="link" id="rfRemote">Refresh</button></p>`:'';
   const CO=creditOwed(),pay={Cash:0,mp:0,Credit:0};R.paid.forEach(o=>{if(o.method=='Split'){pay.Cash+=+o.split.cash||0;pay.mp+=+o.split.mp||0}else if(o.method=='M-Pesa')pay.mp+=o.total;else if(o.method=='Credit')pay.Credit+=o.total;else pay.Cash+=o.total});
   const kpi=(l,v,sub,neg)=>`<section class="dc s3 kpi"><span>${l}</span><b${neg?' class="neg"':''}>${ksh(v)}</b><small>${sub}</small></section>`,nS=R.paid.filter(o=>!o.ret).length;
   const margin=R.knownT?Math.round(R.profit/Math.max(1,R.knownT)*100):null,star=R.missingT?' *':'',debt=R.payCash+R.payMp;
   const head=(remote?esc(VIEW=='all'?'All branches':brName(VIEW))+', ':'')+(isToday?'today':per=='day'?R.RG.label:(per=='week'?'week of ':'')+R.RG.label);
   $('ordWrap').innerHTML=`${remoteNote}<div class="dash">
-  <section class="dc s4 hero"><span class="lab">Takings · ${head}</span><div class="big">${ksh(R.net)}</div>${deltaHTML(R)}<dl><div><dt>Sales</dt><dd>${nS}</dd></div><div><dt>Average sale</dt><dd>${nS?ksh(R.net/nS):'—'}</dd></div><div><dt>Beef sold</dt><dd>${kg(R.beefKg)}</dd></div><div><dt>Chicken by weight</dt><dd>${kg(R.chKg)}</dd></div></dl></section>
+  <section class="dc s4 hero"><span class="lab">Takings · ${head}</span><div class="big">${ksh(R.net)}</div>${deltaHTML(R)}${tgtHTML(R,R.net)}<dl><div><dt>Sales</dt><dd>${nS}</dd></div><div><dt>Average sale</dt><dd>${nS?ksh(R.net/nS):'—'}</dd></div><div><dt>Beef sold</dt><dd>${kg(R.beefKg)}</dd></div><div><dt>Chicken by weight</dt><dd>${kg(R.chKg)}</dd></div></dl></section>
   <section class="dc s8">${chartHTML(R)}</section>
   ${kpi('Cash in drawer',R.cash,'after cash paid out',R.cash<0)}${kpi('M-Pesa',R.mp,'after M-Pesa paid out',R.mp<0)}${kpi('Sold on credit (deni)',R.credit,debt?ksh(debt)+' deni paid back':'no deni paid back')}${kpi('Net profit'+star,R.netProfit,'after expenses'+(R.wasteT?' and waste':''),R.netProfit<0)}
   ${brTable}
   <section class="dc s4"><h3>How customers paid</h3>${barsHTML([{l:'Cash',v:pay.Cash},{l:'M-Pesa',v:pay.mp},{l:'Credit (deni)',v:pay.Credit}],'No sales yet.')}</section>
   <section class="dc s4"><h3>Meat sold</h3>${barsHTML(catGroups(R).map(g=>({l:g.c,s:gq(g),v:g.amt})),'No sales yet.')}</section>
   <section class="dc s4"><h3>Profit</h3>${ledHTML([['Profit on meat'+(margin==null?'':' ('+margin+'%)')+star,R.profit],['Expenses',R.expT?-R.expT:0],['Meat lost (waste)',R.wasteT?-R.wasteT:0],['Net profit'+star,R.netProfit,'sum']])}</section>
-  <section class="dc s6"><h3>Cashiers</h3>${barsHTML(Object.entries(R.staff).sort((a,b)=>b[1].amt-a[1].amt).map(([n,x])=>({l:n,s:x.n+' sale'+(x.n==1?'':'s'),v:x.amt})),'No sales yet.')}</section>
+  <section class="dc"><h3>Cashiers</h3>${cashHTML(R)}</section>
+  <section class="dc s6"><h3>Suppliers</h3>${supHTML(R)}</section>
   <section class="dc s6"><h3>Other money</h3>${ledHTML([['Retail sales',R.net-R.whole],['Wholesale sales ('+R.wholeN+')',R.whole],['Stock bought',R.stockT],['Paid to suppliers (deni)',R.supT],['Refunds ('+R.ref.length+')',R.refAmt]])}</section>
   <section class="dc s6"><h3>Sales by product</h3>${groupTable(R)}${R.missingT?`<p class="note">* ${ksh(R.missingT)} of sales have no buying price yet, so their profit is not counted. Add buying prices on the Products tab.</p>`:''}</section>
   <section class="dc s6">${per=='day'?`<h3>Receipts</h3>${R.all.length?`<div class="scroll"><table><thead><tr><th>#</th><th>Time</th><th>Cashier</th><th>Paid by</th><th class="n">Total</th><th></th></tr></thead><tbody>
@@ -1156,6 +1172,16 @@ function excelSpec(){const R=report(selDay),src=SRC(),RG=R.RG,inR=t=>t>=RG.a&&t<
   sheets.push({name:'Payments',widths:[12,16,22,12,13,22],blocks:[
     {title:'Customers paying their deni',head:['Date','Branch','Customer','Amount','Paid by','M-Pesa code'],fmt:['date','text','text','money','text','text'],rows:pays.slice().sort((a,b)=>a.time-b.time).map(x=>{const c=(S.customers||[]).find(y=>y.id==x.custId);return [dt(x.time),brNm(x.br),c?c.name:'',x.amount,x.method,x.code||'']})},
     {title:'Paid to suppliers',head:['Date','Branch','Supplier','Amount','Paid from','Note'],fmt:['date','text','text','money','text','text'],rows:R.sps.slice().sort((a,b)=>a.time-b.time).map(x=>[dt(x.time),brNm(x.br),x.supplier||'',x.amount,x.from=='Cash'?'Drawer':x.from,x.note||''])}]});
+  // ---- Suppliers
+  {const L=supRep(R);sheets.push({name:'Suppliers',widths:[24,22,12,12,12,14,16,12],blocks:[
+    {title:'Suppliers',head:['Supplier','Deliveries','Kg','Pieces','KSh','Paid deni'],fmt:['text','int','qty','qty','money','money'],filter:1,rows:L.map(s=>[s.nm,s.n,q3(s.kg),q3(s.pc),s.amt,s.paid]),total:L.length?['TOTAL',L.reduce((a,s)=>a+s.n,0),q3(L.reduce((a,s)=>a+s.kg,0)),q3(L.reduce((a,s)=>a+s.pc,0)),R.stockT,R.supT]:null,empty:'No stock bought in this period.'},
+    {title:'Price per kg or piece (average)',head:['Supplier','Product','Unit','Bought','Price','4 weeks before','Change %'],fmt:['text','text','text','qty','money','money','pct'],rows:L.flatMap(s=>Object.values(s.pr).filter(p=>p.avg!=null).map(p=>[s.nm,p.n,un(p.unit),q3(p.q),Math.round(p.avg),p.was==null?'':Math.round(p.was),p.was?+((p.avg-p.was)/p.was*100).toFixed(1):'']))}]})}
+  // ---- Cashiers
+  {const L=cashRep(R);sheets.push({name:'Cashiers',widths:[20,10,14,13,10,13,12,14,14],blocks:[{head:['Cashier','Sales','KSh','Discounts','Returns','Returns KSh','To deni','To deni KSh','Cash short/over'],fmt:['text','int','money','money','int','money','int','money','money'],filter:1,
+    rows:L.map(c=>[c.nm,c.n,c.amt,c.disc,c.rn,c.ramt,c.dn,c.damt,c.cc==null?'':c.cc]),empty:'No sales in this period.',note:'Cash short/over: minus = short (money missing), plus = over.'}]})}
+  // ---- Price changes
+  {const H=(S.priceHist||[]).filter(h=>h.t>=RG.a&&h.t<RG.b).sort((a,b)=>a.t-b.t),PL={price:'Retail',wprice:'Wholesale',cost:'Buying'};sheets.push({name:'Price changes',widths:[12,24,12,12,12,10,16,22],blocks:[{head:['Date','Product','Price','Old','New','Change %','By','How'],fmt:['date','text','text','money','money','pct','text','text'],filter:1,
+    rows:H.map(h=>[dt(h.t),h.name,PL[h.f]||h.f,h.old==null?'':h.old,h.nv==null?'':h.nv,h.old>0&&h.nv!=null?+((h.nv-h.old)/h.old*100).toFixed(1):'',h.by||'',h.why||'']),empty:'No price changes on this till in this period.'}]})}
   const title=(VIEW=='all'?'Silver Meats – All branches':scope).toUpperCase();
   const fname=('Silver Meats '+scope.replace(/^Silver Meats /,'')+' '+kind+' '+RG.label).replace(/[^\w\- –,]+/g,'').replace(/\s+/g,' ').trim()+'.xlsx';
   return {sheets,title,sub:kind+' report  ·  '+RG.label,made:'Made '+new Date().toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})+'  ·  Silver Meats POS',fname}}
@@ -1316,7 +1342,7 @@ function renderMenu(){try{renderPbBar()}catch(e){}
   $('menuRows').querySelectorAll('tr[data-id]').forEach(menuRow);menuSum();menuFilter();
   $('siRows').innerHTML=S.stockIns.slice(-30).reverse().map(x=>`<tr><td style="white-space:nowrap">${new Date(x.time).toLocaleDateString('en-KE',{day:'numeric',month:'short'})}</td><td>${esc(x.name)}</td><td class="n">${x.unit=='kg'?kg(x.qty):x.qty+' pc'}</td><td class="n">${ksh(x.total)}</td><td>${esc(x.supplier||'—')}</td><td>${x.from=='Credit'?(supOwed(x.supplier)>0?`<span class="tag ref">On credit</span> <button class="link" data-supay="${esc(x.supplier||'')}">Pay</button>`:'<span class="tag">Credit · paid</span>'):esc(x.from=='Cash'?'Drawer':x.from)}</td><td class="n"><button class="link" data-sidel="${x.id}">Undo</button></td></tr>`).join('')||'<tr><td colspan="7" class="note">No stock received yet. Tap <b>+ Stock in from supplier</b> when meat arrives.</td></tr>';
   $('wsRows').innerHTML=(S.wastes||[]).slice(-30).reverse().map(x=>`<tr><td style="white-space:nowrap">${new Date(x.time).toLocaleDateString('en-KE',{day:'numeric',month:'short'})}</td><td>${esc(x.name)}</td><td class="n">${x.unit=='kg'?kg(x.qty):x.qty+' pc'}</td><td>${esc(x.reason)}${x.note?' <span class="note">· '+esc(x.note)+'</span>':''}</td><td class="n">${x.value?ksh(x.value):'—'}</td><td class="n"><button class="link" data-wsdel="${x.id}">Undo</button></td></tr>`).join('')||'<tr><td colspan="6" class="note">No waste recorded yet.</td></tr>';
-  renderSup();renderMoves();renderCuts();
+  renderSup();renderMoves();renderCuts();renderPH();
 }
 $('menuRows').oninput=e=>{
   const p=prod(e.target.closest('tr').dataset.id),f=e.target.dataset.f;if(!p||!f)return;
@@ -1328,7 +1354,7 @@ $('menuRows').oninput=e=>{
   save();menuRow(e.target.closest('tr'));menuSum();
 };
 $('menuRows').addEventListener('focusin',e=>{if(e.target.dataset.f)e.target.dataset.old=e.target.value});
-$('menuRows').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const tr=e.target.closest('tr'),p=tr&&prod(tr.dataset.id);if(!p)return;const old=e.target.dataset.old??'',nv=e.target.value;if(old===nv)return;const L={name:'name',price:'retail price',wprice:'wholesale price',cost:'buying price',stock:'stock',cat:'category',unit:'sold by'};logA('Product changed',p.name+': '+L[f]+' '+(old||'—')+' → '+(nv||'—'));save();e.target.dataset.old=nv});
+$('menuRows').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const tr=e.target.closest('tr'),p=tr&&prod(tr.dataset.id);if(!p)return;const old=e.target.dataset.old??'',nv=e.target.value;if(old===nv)return;const L={name:'name',price:'retail price',wprice:'wholesale price',cost:'buying price',stock:'stock',cat:'category',unit:'sold by'};logA('Product changed',p.name+': '+L[f]+' '+(old||'—')+' → '+(nv||'—'));if(['price','wprice','cost'].includes(f)){priceLog(p.name,f,old,nv,'Products page');renderPH()}save();e.target.dataset.old=nv});
 $('menuRows').onclick=e=>{if(e.target.dataset.img){imgFor=e.target.dataset.img;$('imgFile').value='';$('imgFile').click();return}
   if(e.target.dataset.imgdel){const p=prod(e.target.dataset.imgdel);if(p){delete p.img;p.imgT=Date.now();logA('Photo removed',p.name);save();renderMenu();renderKeys()}return}
   if(e.target.dataset.si){openSi(e.target.dataset.si);return}const id=e.target.dataset.del;if(!id)return;const p=prod(id);
@@ -1341,7 +1367,7 @@ $('addForm').onsubmit=e=>{e.preventDefault();
 /* ---------- settings ---------- */
 const SF={sName:'name',sLoc:'loc',sPhone:'phone',sOwnPh:'ownPhone',sMgrPh:'mgrPhone',sMgrWa:'mgrWa',sHours:'hours',sPin:'pin',sTill:'till',sFoot:'footer'};
 function renderSet(){
-  Object.entries(SF).forEach(([id,k])=>$(id).value=S[k]||'');$('sTax').value=S.tax;$('sWkg').value=S.wholeKg??'';$('sPaper').value=S.paper||'80';$('sLock').value=String(S.lockMin);$('sEmail').value=S.email||'';renderStaff();renderCloud();renderLog();renderPriv();renderSyncSet();
+  Object.entries(SF).forEach(([id,k])=>$(id).value=S[k]||'');$('sTax').value=S.tax;$('sWkg').value=S.wholeKg??'';$('sTgt').value=S.target??'';{const B=brList().filter(b=>b.id!=S.branch);$('sTgtBr').innerHTML=B.length&&role(S.cashier)=='Owner'?'<p class="note" style="margin:6px 0">Daily targets for the other branches (for your reports):</p>'+B.map(b=>`<label>${esc(b.name)} – ${esc(b.short)}<input type="number" min="0" step="500" inputmode="numeric" data-btg="${b.id}" value="${(S.brTargets||{})[b.id]??''}" placeholder="no target"></label>`).join(''):''}$('sPaper').value=S.paper||'80';$('sLock').value=String(S.lockMin);$('sEmail').value=S.email||'';renderStaff();renderCloud();renderLog();renderPriv();renderSyncSet();
   $('bkInfo').textContent=`${S.orders.length} receipt${S.orders.length==1?'':'s'} and ${S.products.length} products on this device.`;
 }
 Object.entries(SF).forEach(([id,k])=>$(id).oninput=e=>{S[k]=e.target.value;save();renderHead()});
@@ -1439,7 +1465,7 @@ $('openSi').onclick=()=>openSi();
 $('siNo').onclick=()=>$('siM').classList.remove('on');
 $('siGo').onclick=()=>{const p=prod($('siProd').value),q=r3(parseFloat($('siQty').value)||0),c=Math.round(parseFloat($('siCost').value)||0);if(!p||!(q>0)){toast('Type the quantity');return}if($('siFrom').value=='Credit'&&!$('siSup').value.trim()){toast('Type the supplier name for stock on credit');$('siSup').focus();return}
   S.stockIns.push({id:'s'+Date.now(),br:S.branch||'',time:Date.now(),prodId:p.id,name:p.name,unit:p.unit,qty:q,cost:c,total:Math.round(q*c),supplier:$('siSup').value.trim(),from:$('siFrom').value,by:S.cashier});
-  p.stock=r3((tracked(p)?p.stock:0)+q);if(c>0)p.cost=c;logA('Stock in',p.name+' +'+(p.unit=='kg'?kg(q):q+' pc')+' @ '+ksh(c));save();$('siM').classList.remove('on');renderMenu();
+  p.stock=r3((tracked(p)?p.stock:0)+q);if(c>0){if(p.cost!==c){priceLog(p.name,'cost',p.cost,c,'Stock in');logA('Buying price changed',p.name+': '+(p.cost??'—')+' → '+c+' (stock in)')}p.cost=c}logA('Stock in',p.name+' +'+(p.unit=='kg'?kg(q):q+' pc')+' @ '+ksh(c));save();$('siM').classList.remove('on');renderMenu();
   toast(`${p.name}: +${p.unit=='kg'?kg(q):q+' pc'}. Now ${p.unit=='kg'?kg(p.stock):p.stock+' pc'} in stock`)};
 $('siRows').onclick=e=>{const id=e.target.dataset.sidel;if(!id)return;const x=S.stockIns.find(y=>y.id==id);if(!x)return;
   ask('Undo this stock in?',`${x.name} ${x.unit=='kg'?kg(x.qty):x.qty+' pc'} will be taken off stock.`,'Undo',()=>{const p=prod(x.prodId);if(p&&tracked(p))p.stock=r3(p.stock-x.qty);S.stockIns=S.stockIns.filter(y=>y!==x);syncDelete('stockIns',x);logA('Stock in undone',x.name+' '+(x.unit=='kg'?kg(x.qty):x.qty+' pc'));save();renderMenu()})};
@@ -1455,6 +1481,24 @@ function yieldOf(src,a,b,D){const C=(D.cuts||[]).filter(c=>c.time>=a&&c.time<b&&
 function yieldHTML(R){const D=SRC(),a=R.RG.a,b=R.RG.b,srcs=S.products.filter(p=>p.unit=='pc'&&(D.cuts||[]).some(c=>c.time>=a&&c.time<b&&(c.prodId==p.id||c.name==p.name)));if(!srcs.length)return '';
   return srcs.map(p=>{const y=yieldOf(p,a,b,D),z=yieldOf(p,a-28*864e5,a,D),who=p.name.toLowerCase().replace(/^whole /,''),diff=z?(y.per-z.per)/z.per*100:0;
     return `<div style="padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px"><b>${esc(p.name)}: ${y.cut} cut${y.pct!=null?' ('+kg(r3(y.w))+' before cutting)':''}, ${kg(r3(y.kgs))} of parts sold = <span style="font-size:1.15em">${kg(r3(y.per))} per ${esc(who)}${y.pct!=null?', '+Math.round(y.pct)+'% of the weight':''}</span></b>${y.pct==null&&y.wq?'<div class="note">Some cuttings have no weight, so the % is not shown. Type the weight before cutting every time.</div>':''}${z?`<div class="delta ${diff<=-5?'down':diff>=5?'up':''}" style="margin-top:4px">${diff<=-5?'▼ ':diff>=5?'▲ ':''}The 4 weeks before: ${kg(r3(z.per))} per ${esc(who)}${diff<=-5?'. Less meat per '+esc(who)+' than usual: check cutting, waste and cash.':''}</div>`:''}<div class="note" style="margin-top:4px">Parts counted: ${y.names.map(esc).join(', ')}. Look at a week or a month: on one day, parts cut today may be sold tomorrow.</div></div>`}).join('')}
+/* per supplier: deliveries, amount, price per kg now vs the 4 weeks before */
+function supRep(R,src=SRC()){const M={},pk=x=>(x.supplier||'').trim()||'No supplier',g=k=>M[k.toLowerCase()]=M[k.toLowerCase()]||{nm:k,n:0,kg:0,pc:0,amt:0,paid:0,pr:{}};
+  R.sins.forEach(x=>{const s=g(pk(x));s.n++;if(x.unit=='kg')s.kg+=+x.qty||0;else s.pc+=+x.qty||0;s.amt+=+x.total||0;const p=s.pr[x.name]=s.pr[x.name]||{n:x.name,unit:x.unit,q:0,t:0};if(x.cost>0){p.q+=+x.qty||0;p.t+=+x.total||0}});
+  R.sps.forEach(x=>{g(pk(x)).paid+=+x.amount||0});
+  const a=R.RG.a,old=(src.stockIns||[]).filter(x=>x.time>=a-28*864e5&&x.time<a&&x.cost>0);
+  Object.values(M).forEach(s=>Object.values(s.pr).forEach(p=>{p.avg=p.q?p.t/p.q:null;const o=old.filter(x=>pk(x).toLowerCase()==s.nm.toLowerCase()&&x.name==p.n),oq=o.reduce((c,x)=>c+(+x.qty||0),0);p.was=oq?o.reduce((c,x)=>c+(+x.total||0),0)/oq:null}));
+  return Object.values(M).sort((x,y)=>y.amt-x.amt||y.paid-x.paid)}
+function supHTML(R){const L=supRep(R);if(!L.length)return '<p class="note">No stock bought in this period. Use <b>Stock in</b> on the Products tab and type the supplier.</p>';
+  const u=p=>p.unit=='kg'?'kg':'pc';
+  return `<div class="scroll"><table><thead><tr><th>Supplier</th><th class="n">Deliveries</th><th class="n">Bought</th><th class="n">KSh</th><th class="n">Paid deni</th></tr></thead><tbody>${L.map(s=>`<tr><td><b>${esc(s.nm)}</b><div class="note">${Object.values(s.pr).filter(p=>p.avg!=null).map(p=>esc(p.n)+' '+ksh(p.avg)+'/'+u(p)+(p.was&&Math.abs(p.avg-p.was)>=1?` <span style="color:var(${p.avg>p.was?'--down':'--up'});font-weight:700">${p.avg>p.was?'▲':'▼'} was ${ksh(p.was)}</span>`:'')).join(' · ')}</div></td><td class="n">${s.n}</td><td class="n">${[s.kg?kg(r3(s.kg)):'',s.pc?r3(s.pc)+' pc':''].filter(Boolean).join(' + ')||'—'}</td><td class="n">${ksh(s.amt)}</td><td class="n">${s.paid?ksh(s.paid):'—'}</td></tr>`).join('')}</tbody></table></div><p class="note">Price is the average for this period. <b>was</b> = average in the 4 weeks before. Red ▲ means the supplier is charging you more.</p>`}
+/* per cashier: sales, discounts, returns, receipts changed to deni, cash count short/over */
+function cashRep(R,src=SRC()){const M={},g=n=>M[n]=M[n]||{nm:n,n:0,amt:0,disc:0,rn:0,ramt:0,dn:0,damt:0,cc:null,ccN:0};
+  R.all.forEach(o=>{if(o.status!='Paid')return;const c=g(o.cashier||'—');if(o.ret){c.rn++;c.ramt+=-o.total}else{c.n++;c.disc+=+o.disc||0}c.amt+=o.total;if(o.prev&&o.method=='Credit'&&!o.ret){const d=g(o.prev.by||o.cashier||'—');d.dn++;d.damt+=o.total}});
+  (src.cashCounts||[]).forEach(x=>{const t=new Date(x.day+'T12:00').getTime();if(!(t>=R.RG.a&&t<R.RG.b)||x.diff==null)return;const c=g(x.by||'—');c.cc=(c.cc||0)+x.diff;c.ccN++});
+  return Object.values(M).sort((a,b)=>b.amt-a.amt)}
+function ccTxt(c){return c.cc==null?'<span class="note">—</span>':c.cc<0?`<b style="color:var(--down)">Short ${ksh(-c.cc)}</b>`:c.cc>0?`<b>Over ${ksh(c.cc)}</b>`:'<span style="color:var(--up);font-weight:700">Correct</span>'}
+function cashHTML(R){const L=cashRep(R);if(!L.length)return '<p class="note">No sales yet.</p>';
+  return `<div class="scroll"><table><thead><tr><th>Cashier</th><th class="n">Sales</th><th class="n">KSh</th><th class="n">Discounts</th><th class="n">Returns</th><th class="n">Changed to deni</th><th class="n">Cash count</th></tr></thead><tbody>${L.map(c=>`<tr><td><b>${esc(c.nm)}</b></td><td class="n">${c.n}</td><td class="n"><b>${ksh(c.amt)}</b></td><td class="n">${c.disc?ksh(c.disc):'—'}</td><td class="n">${c.rn?c.rn+' · '+ksh(c.ramt):'—'}</td><td class="n">${c.dn?c.dn+' · '+ksh(c.damt):'—'}</td><td class="n">${ccTxt(c)}${c.ccN>1?' <span class="note">('+c.ccN+' days)</span>':''}</td></tr>`).join('')}</tbody></table></div><p class="note">Returns, discounts and receipts changed to deni are normal sometimes. If one cashier has many of them, or the cash is often short, check their receipts.</p>`}
 function lossTable(R){const yh=yieldHTML(R);if(!R.loss.length)return `<h3>Meat loss</h3>${yh}<p class="note">No stock in or waste recorded here. Use <b>+ Stock in</b>, <b>− Waste / loss</b> and <b>✓ Count stock</b> on the Products tab to see how much meat is lost.</p>`;
   const rows=R.loss.map(r=>{const pc=r.bought?r.lost/r.bought*100:null,why=Object.entries(r.why).map(([k,v])=>esc(k)+' '+qf(v,r.unit)).join(' · ');
     return `<tr><td>${esc(r.n)}${why?'<br><span class="note">'+why+'</span>':''}</td><td class="n">${r.bought?qf(r.bought,r.unit):'—'}</td><td class="n">${r.sold?qf(r.sold,r.unit):'—'}</td><td class="n">${r.lost?qf(r.lost,r.unit):'—'}</td><td class="n">${pc==null?'—':`<b${pc>=5?' style="color:#c8102e"':''}>${pc.toFixed(1)}%</b>`}</td><td class="n">${r.value?ksh(r.value):'—'}</td></tr>`}).join('');
@@ -1565,6 +1609,8 @@ function wholeAsk(){if(wholeOk){wholeOk=false;return false}const lim=S.wholeKg??
 $('whYes').onclick=()=>{$('whM').classList.remove('on');setMode('wholesale');logA('Wholesale price used','asked at Charge');wholeOk=true;$('charge').click()};
 $('whNo').onclick=()=>{$('whM').classList.remove('on');wholeOk=true;$('charge').click()};
 $('sWkg').oninput=e=>{const v=e.target.value;S.wholeKg=v===''?null:Math.max(0,Math.round(+v)||0);save()};
+$('sTgt').oninput=e=>{const v=e.target.value;S.target=v===''?null:Math.max(0,Math.round(+v)||0);save()};
+$('sTgtBr').oninput=e=>{const id=e.target.dataset.btg;if(!id)return;S.brTargets=S.brTargets||{};const v=e.target.value;if(v==='')delete S.brTargets[id];else S.brTargets[id]=Math.max(0,Math.round(+v)||0);save()};
 
 /* ---------- cutting whole meat into parts ---------- */
 const qtyF=(q,u)=>u=='kg'?kg(r3(q)):r3(q)+' pc';
@@ -1597,13 +1643,13 @@ $('ctEst').onclick=()=>{const s=prod($('ctSrc').value),q=parseFloat($('ctQty').v
 $('ctGo').onclick=()=>{const d=ctData();if(!d.s||!(d.q>0)){toast('Type how much you cut');$('ctQty').focus();return}
   if(tracked(d.s)&&d.q>d.s.stock+1e-9){toast('Only '+qtyF(d.s.stock,d.s.unit)+' of '+d.s.name+' in stock');return}
   const setC=$('ctCost').checked&&d.cost!=null,rec={id:'k'+Date.now(),br:S.branch||'',time:Date.now(),prodId:d.s.id,name:d.s.name,unit:d.s.unit,qty:d.q,kg:d.w||null,cost:d.cost,by:S.cashier,wasT:tracked(d.s),parts:d.parts.map(x=>({prodId:x.p.id,name:x.p.name,unit:x.p.unit,qty:x.v,wasT:tracked(x.p),old:x.p.cost??null,cost:setC?d.unitCost(x):null}))};
-  if(tracked(d.s))d.s.stock=r3(d.s.stock-d.q);d.parts.forEach(x=>{x.p.stock=r3((tracked(x.p)?x.p.stock:0)+x.v);if(setC)x.p.cost=d.unitCost(x)});
+  if(tracked(d.s))d.s.stock=r3(d.s.stock-d.q);d.parts.forEach(x=>{x.p.stock=r3((tracked(x.p)?x.p.stock:0)+x.v);if(setC){const nc=d.unitCost(x);priceLog(x.p.name,'cost',x.p.cost,nc,'Cutting '+d.s.name);x.p.cost=nc}});
   S.cuts.push(rec);logA('Cut into parts',d.s.name+' '+qtyF(d.q,d.s.unit)+' → '+(d.parts.length?'':'parts not weighed')+d.parts.map(x=>x.p.name+' '+qtyF(x.v,x.p.unit)).join(', ')+(setC?' (buying prices updated)':''));save();$('ctM').classList.remove('on');renderMenu();renderKeys();toast(d.parts.length?'Saved: '+kg(r3(d.kgOut))+' of parts added to stock':qtyF(d.q,d.s.unit)+' of '+d.s.name+' taken out of stock')};
 function renderCuts(){{const srcs=[...new Set((S.cuts||[]).filter(c=>c.parts.length).map(c=>c.prodId))].map(prod).filter(Boolean);$('ctAvg').innerHTML=srcs.map(s=>{const A=ctAvg(s),ids=[...new Set(S.cuts.filter(c=>c.prodId==s.id).flatMap(c=>c.parts.map(x=>x.prodId)))],u=s.unit=='kg'?'per kg of '+s.name.toLowerCase():'per '+s.name.toLowerCase().replace(/^whole /,'');
     return `<b>Your average ${esc(u)}</b> (${A.n} cutting${A.n==1?'':'s'}): ${ids.map(id=>{const p=prod(id);return p?esc(p.name)+' <b>'+qtyF(A.per(id),p.unit)+'</b>':''}).filter(Boolean).join(' · ')}${A.kgEach?' · weight '+kg(r3(A.kgEach)):''}`}).join('<br>')}
   $('ctRows').innerHTML=(S.cuts||[]).slice(-30).reverse().map(c=>{const out=c.parts.reduce((a,x)=>a+(x.unit=='kg'?x.qty:0),0);return `<tr><td style="white-space:nowrap">${new Date(c.time).toLocaleDateString('en-KE',{day:'numeric',month:'short'})}</td><td>${esc(c.name)} ${qtyF(c.qty,c.unit)}</td><td>${c.parts.length?c.parts.map(x=>esc(x.name)+' '+qtyF(x.qty,x.unit)).join(', '):'<span class="note">sold without weighing</span>'}</td><td class="n">${c.parts.length?kg(r3(out)):'—'}</td><td class="n">${!c.parts.length?'—':c.kg?Math.round(out/c.kg*100)+'%':c.unit=='pc'?kg(r3(out/c.qty))+' each':'—'}</td><td class="n"><button class="link" data-ctdel="${c.id}">Undo</button></td></tr>`}).join('')||'<tr><td colspan="6" class="note">No cutting recorded yet. Tap <b>Cut into parts</b> after you cut whole chickens.</td></tr>'}
 $('ctRows').onclick=e=>{const id=e.target.dataset.ctdel;if(!id)return;const c=S.cuts.find(x=>x.id==id);if(!c)return;
-  ask('Undo this cutting?',`${c.name} ${qtyF(c.qty,c.unit)} goes back into stock and the parts are taken off stock.`,'Undo',()=>{const s=prod(c.prodId);if(s&&tracked(s))s.stock=r3(s.stock+c.qty);c.parts.forEach(x=>{const p=prod(x.prodId);if(!p)return;if(tracked(p))p.stock=x.wasT===false?null:r3(p.stock-x.qty);if(x.cost!=null&&p.cost===x.cost)p.cost=x.old});S.cuts=S.cuts.filter(y=>y!==c);syncDelete('cuts',c);logA('Cutting undone',c.name+' '+qtyF(c.qty,c.unit));save();renderMenu();renderKeys()})};
+  ask('Undo this cutting?',`${c.name} ${qtyF(c.qty,c.unit)} goes back into stock and the parts are taken off stock.`,'Undo',()=>{const s=prod(c.prodId);if(s&&tracked(s))s.stock=r3(s.stock+c.qty);c.parts.forEach(x=>{const p=prod(x.prodId);if(!p)return;if(tracked(p))p.stock=x.wasT===false?null:r3(p.stock-x.qty);if(x.cost!=null&&p.cost===x.cost){priceLog(p.name,'cost',p.cost,x.old,'Cutting undone');p.cost=x.old}});S.cuts=S.cuts.filter(y=>y!==c);syncDelete('cuts',c);logA('Cutting undone',c.name+' '+qtyF(c.qty,c.unit));save();renderMenu();renderKeys()})};
 
 /* ---------- auto-lock ---------- */
 var lastAct=Date.now();['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},true));
@@ -1810,7 +1856,7 @@ async function dedupeCopies(){if(S.dedupV1||!fbOn()||!S.branch||S.branch===HOME_
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 async function fsGet(c,id){const tok=await fbToken(),r=await fetch(fsBase()+'/'+c+'/'+encodeURIComponent(id),{headers:{Authorization:'Bearer '+tok}});if(r.status==404)return null;const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||'read failed');const f=j.fields||{};let v=null;try{v=JSON.parse(f.j.stringValue)}catch(e){}return {t:+(f.t&&f.t.integerValue||0),v}}
 async function pullPrices(){if(!S.branch)return;const d=await fsGet('priceSet',S.branch);if(!d||!d.v||d.t<=(S.priceSetT||0))return;let n=0;
-  (d.v.ch||[]).forEach(c=>{const p=prod(c.id)||(c.name?S.products.find(x=>x.name.trim().toLowerCase()===c.name.trim().toLowerCase()):null);if(!p)return;['price','wprice','cost'].forEach(f=>{if(f in c&&p[f]!==c[f]){p[f]=c[f];n++}})});
+  (d.v.ch||[]).forEach(c=>{const p=prod(c.id)||(c.name?S.products.find(x=>x.name.trim().toLowerCase()===c.name.trim().toLowerCase()):null);if(!p)return;['price','wprice','cost'].forEach(f=>{if(f in c&&p[f]!==c[f]){priceLog(p.name,f,p[f],c[f],'Sent by '+(d.v.by||'owner'));p[f]=c[f];n++}})});
   S.priceSetT=d.t;if(n){logA('Prices updated by owner',n+' price'+(n==1?'':'s')+' changed by '+(d.v.by||'owner'));toast('Prices were updated by the owner');if($('reg').classList.contains('on'))renderReg();if($('menu').classList.contains('on'))renderMenu()}
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -1853,7 +1899,7 @@ $('pbWrap').onclick=async e=>{
   if(!ch.length){toast('No prices changed');return}
   e.target.disabled=true;try{const tok=await fbToken(),t=Date.now();const r=await fetch(fsBase()+':commit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({writes:[{update:{name:fsName('priceSet',b.id),fields:{br:{stringValue:b.id},t:{integerValue:String(t)},j:{stringValue:JSON.stringify({by:S.cashier,ch})}}}}]})});
       if(!r.ok)throw new Error('Could not send ('+r.status+')');logA('Branch prices sent',b.name+': '+ch.length+' product'+(ch.length==1?'':'s'));save();
-      ch.forEach(c=>{const p=PB.list.find(x=>x.id==c.id);if(p)Object.assign(p,c)});toast(ch.length+' price change'+(ch.length==1?'':'s')+' sent to '+b.name)}
+      ch.forEach(c=>{const p=PB.list.find(x=>x.id==c.id);['price','wprice','cost'].forEach(f=>{if(f in c)priceLog((p&&p.name)||c.name,f,p?p[f]:null,c[f],'Sent to '+b.name)});if(p)Object.assign(p,c)});save();toast(ch.length+' price change'+(ch.length==1?'':'s')+' sent to '+b.name)}
   catch(err){toast(navigator.onLine===false?'No internet — try again later':String(err.message||err))}finally{e.target.disabled=false}};
 
 /* ---------- shell ---------- */
