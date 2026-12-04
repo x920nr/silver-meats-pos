@@ -229,6 +229,7 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
 .who .btn{gap:7px;color:inherit;min-height:42px!important}.who .btn:not(:hover){background:none}#nightBtn,#alertBtn{width:44px;padding:0!important}
 /* boxes to type in */
+.ctf{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}@media(max-width:600px){.ctf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctf label:first-child{grid-column:1/-1}}
 .form input,.form select,.form textarea,.add input,.add select,.big-in,.card input,.card select,.box td input,#pbWrap td input{background:var(--card)!important;color:var(--ink)}::placeholder{color:var(--mute);opacity:.75}
 /* pop-ups */
 .box{background:var(--card);border-radius:16px;padding:24px;box-shadow:0 20px 60px rgb(0 0 0/.3)}.box h3{font-size:21px;font-weight:800;letter-spacing:-.01em;margin:0 0 6px}
@@ -313,7 +314,7 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
   </div></main>
 
   <main id="menu" class="view"><div class="wrap">
-    <div class="ph"><h2>Products</h2><div class="dact"><button class="btn" id="openAdd" type="button" aria-expanded="false" aria-controls="addForm">+ Add product</button><button class="btn" id="openMv" type="button" style="display:none">Move stock</button><button class="btn" id="openWs" type="button">Waste / loss</button><button class="btn" id="openCn" type="button">Count stock</button><button class="btn pay sm" id="openSi" type="button">+ Stock in from supplier</button></div></div>
+    <div class="ph"><h2>Products</h2><div class="dact"><button class="btn" id="openAdd" type="button" aria-expanded="false" aria-controls="addForm">+ Add product</button><button class="btn" id="openCt" type="button">Cut into parts</button><button class="btn" id="openMv" type="button" style="display:none">Move stock</button><button class="btn" id="openWs" type="button">Waste / loss</button><button class="btn" id="openCn" type="button">Count stock</button><button class="btn pay sm" id="openSi" type="button">+ Stock in from supplier</button></div></div>
     <div class="row" id="pbBar" style="display:none;margin-bottom:14px;gap:6px;align-items:center"></div>
     <div id="pbWrap" class="dc" style="display:none"></div>
     <div id="menuLocal">
@@ -337,6 +338,8 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
     <div class="scroll"><table><thead><tr><th>Supplier</th><th class="n">You owe</th><th>Last payment</th><th></th></tr></thead><tbody id="supRows"></tbody></table></div></section>
     <section class="dc"><h3>Stock received<small>last 30</small></h3>
     <div class="scroll"><table><thead><tr><th>Date</th><th>Product</th><th class="n">Qty</th><th class="n">Cost</th><th>Supplier</th><th>Paid from</th><th></th></tr></thead><tbody id="siRows"></tbody></table></div></section>
+    <section class="dc"><h3>Cutting into parts<small>last 30</small></h3>
+    <div class="scroll"><table><thead><tr><th>Date</th><th>Cut</th><th>Parts made</th><th class="n">Parts kg</th><th class="n">Yield</th><th></th></tr></thead><tbody id="ctRows"></tbody></table></div></section>
     <section class="dc" id="mvCard" style="display:none"><h3>Stock moved between branches<small>last 30</small></h3>
     <div class="scroll"><table><thead><tr><th>Date</th><th>Product</th><th class="n">Qty</th><th>From</th><th>To</th><th>Status</th></tr></thead><tbody id="mvRows"></tbody></table></div></section>
     <section class="dc"><h3>Waste and loss recorded<small>last 30</small></h3>
@@ -387,6 +390,7 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
         <label>Manager phone<input id="sMgrPh" maxlength="16" inputmode="tel" placeholder="07…"></label>
         <label>Manager WhatsApp<input id="sMgrWa" maxlength="16" inputmode="tel" placeholder="07…"></label>
         <label>Opening hours<input id="sHours" maxlength="60" placeholder="e.g. Open 6:00 AM – 4:00 PM"></label>
+        <label>Ask about wholesale price from (kg)<input id="sWkg" type="number" min="0" step="1" inputmode="numeric" placeholder="10 (0 = never ask)"></label>
         <label>KRA PIN (optional)<input id="sPin" maxlength="15" style="text-transform:uppercase"></label>
         <label>M-Pesa number (till, paybill or phone)<input id="sTill" maxlength="20" inputmode="numeric"></label>
         <label>VAT % on sales<input id="sTax" type="number" step="1" min="0" max="30"></label>
@@ -679,6 +683,26 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
   <div class="act" style="padding:10px 0 0;border:0;background:none"><button class="btn" id="mvNo" type="button">Cancel</button><button class="btn pay sm" id="mvGo" type="button">Send stock</button></div>
 </div></div>
 
+<div class="modal" id="whM" role="dialog" aria-modal="true" aria-labelledby="whT"><div class="box">
+  <h3 id="whT">Wholesale price?</h3>
+  <p id="whP"></p>
+  <div class="act" style="padding:6px 0 0;border:0;background:none"><button class="btn" id="whNo" type="button">Keep retail</button><button class="btn pay sm" id="whYes" type="button">Use wholesale</button></div>
+</div></div>
+
+<div class="modal" id="ctM" role="dialog" aria-modal="true" aria-labelledby="ctT"><div class="box wide">
+  <h3 id="ctT">Cut into parts</h3>
+  <p class="note" style="margin:0 0 10px">For example: 10 whole chickens became breast, legs, wings and the rest. The whole meat leaves stock and the parts are added.</p>
+  <div class="form ctf" style="margin:0 0 12px">
+    <label>What you cut<select id="ctSrc" class="big-in" style="font-size:16px"></select></label>
+    <label><span id="ctQL">How many</span><input id="ctQty" class="big-in" type="number" min="0" step="1" inputmode="decimal" style="font-size:16px"></label>
+    <label id="ctKgL">Their weight (kg, optional)<input id="ctKg" class="big-in" type="number" min="0" step="0.1" inputmode="decimal" style="font-size:16px"></label>
+  </div>
+  <div class="scroll" style="max-height:44vh"><table><thead><tr><th>Part</th><th class="n">Made</th><th class="n">Buying cost</th></tr></thead><tbody id="ctRowsIn"></tbody></table></div>
+  <p id="ctSum" style="font-weight:700;margin:12px 0 6px"></p>
+  <label class="note" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ctCost" style="width:20px;height:20px;flex:none;margin-top:2px"> <span>Set the buying price of these parts from this cutting. The cost of what you cut is shared by each part's selling price, so profit on parts is true.</span></label>
+  <div class="act" style="padding:12px 0 0;border:0;background:none"><button class="btn" id="ctNo" type="button">Cancel</button><button class="btn pay sm" id="ctGo" type="button">Save cutting</button></div>
+</div></div>
+
 <div class="modal" id="alM" role="dialog" aria-modal="true" aria-labelledby="alT"><div class="box wide">
   <h3 id="alT">Good morning</h3>
   <p class="note" id="alDate" style="margin:0 0 10px"></p>
@@ -755,7 +779,7 @@ save();
 let cat='All',q='',method='Cash',undo=null,lastOrder=null,tt,wItem=null,wMode='kg',wEdit=-1,selDay=dk(Date.now()),cfFn=null,per='day';
 const prod=id=>S.products.find(p=>p.id==id);
 if(!S.mode)S.mode='retail';
-if(!S.customers)S.customers=[];if(!S.payments)S.payments=[];if(!S.expenses)S.expenses=[];if(!S.supPays)S.supPays=[];if(!S.log)S.log=[];if(!S.stockIns)S.stockIns=[];if(!S.wastes)S.wastes=[];if(!S.cashCounts)S.cashCounts=[];if(!S.transfers)S.transfers=[];if(!S.trIn)S.trIn=[];S.products.forEach(p=>{if(p.img&&!p.imgT)p.imgT=Date.now()});if(S.lockMin==null)S.lockMin=5;
+if(!S.customers)S.customers=[];if(!S.payments)S.payments=[];if(!S.expenses)S.expenses=[];if(!S.supPays)S.supPays=[];if(!S.log)S.log=[];if(!S.stockIns)S.stockIns=[];if(!S.wastes)S.wastes=[];if(!S.cashCounts)S.cashCounts=[];if(!S.cuts)S.cuts=[];if(!S.transfers)S.transfers=[];if(!S.trIn)S.trIn=[];S.products.forEach(p=>{if(p.img&&!p.imgT)p.imgT=Date.now()});if(S.lockMin==null)S.lockMin=5;
 const wp=p=>S.mode=='wholesale'&&p.wprice?p.wprice:p.price;
 const inCart=id=>S.cart.filter(l=>l.id==id).reduce((s,l)=>s+l.qty,0);
 function sums(items,disc,tax){
@@ -875,7 +899,7 @@ function updChange(){if(method=='Split'){updSplit();return}
   $('chg').textContent=method=='Cash'&&v?(c>=0?ksh(c):'Short '+ksh(-c)):'KSh 0';
   $('payDone').disabled=!ok;$('payDone').textContent=method=='M-Pesa'?'M-Pesa received':method=='Credit'?'Add to account':'Complete';
 }
-$('charge').onclick=()=>{
+$('charge').onclick=()=>{if(wholeAsk())return;
   const T=sums(S.cart,S.disc,S.tax);$('due').textContent=ksh(T.total);$('tend').value='';$('mpCode').value='';$('spMp').value='';$('spCash').value='';$('spCash').dataset.auto='1';$('spCode').value='';$('custName').value='';$('custPh').value='';
   $('mpTill').textContent=S.till?(isPhone()?`Customer sends ${ksh(T.total)} by M-Pesa (Send Money) to ${S.till}.`:`Customer pays ${ksh(T.total)} to till / paybill ${S.till}.`):`Customer pays ${ksh(T.total)} by M-Pesa. Add your M-Pesa number in Settings.`;
   const qs=[T.total,Math.ceil(T.total/50)*50,Math.ceil(T.total/100)*100,Math.ceil(T.total/500)*500,Math.ceil(T.total/1000)*1000];
@@ -971,7 +995,7 @@ function report(day,p=per,src=SRC()){const RG=rangeOf(day,p),inR=t=>t>=RG.a&&t<R
   const sins=(src.stockIns||[]).filter(x=>inR(x.time)),stockT=sins.reduce((a,x)=>a+x.total,0),stockCash=sins.filter(x=>x.from=='Cash').reduce((a,x)=>a+x.total,0),stockMp=sins.filter(x=>x.from=='M-Pesa').reduce((a,x)=>a+x.total,0);
   const wastes=(src.wastes||[]).filter(x=>inR(x.time)),wasteT=wastes.reduce((a,x)=>a+(x.value||0),0);
   const LS={},lk=n=>(n||'').trim().toLowerCase(),lg=(n,u)=>LS[lk(n)]=LS[lk(n)]||{n:(n||'').trim(),unit:u,bought:0,sold:0,lost:0,value:0,why:{}};
-  sins.forEach(x=>{lg(x.name,x.unit).bought+=x.qty});paid.forEach(o=>o.items.forEach(l=>{lg(l.name,l.unit).sold+=+l.qty||0}));
+  sins.forEach(x=>{lg(x.name,x.unit).bought+=x.qty});(src.cuts||[]).filter(x=>inR(x.time)).forEach(c=>{lg(c.name,c.unit).sold+=c.qty;c.parts.forEach(q=>{lg(q.name,q.unit).bought+=q.qty})});paid.forEach(o=>o.items.forEach(l=>{lg(l.name,l.unit).sold+=+l.qty||0}));
   wastes.forEach(x=>{const r=lg(x.name,x.unit);r.lost+=x.qty;r.value+=x.value||0;r.why[x.reason]=(r.why[x.reason]||0)+x.qty});
   const loss=Object.values(LS).filter(r=>r.lost||r.bought).sort((a,b)=>b.value-a.value||b.bought-a.bought);
   const days={},dd=k=>days[k]=days[k]||{n:0,amt:0,profit:0,exp:0};paid.forEach(o=>{const x=dd(dk(o.time));x.n++;x.amt+=o.total;o.items.forEach(l=>{const c=lineCost(l);if(c!=null)x.profit+=l.amt-c})});exps.forEach(e=>{dd(dk(e.time)).exp+=e.amount});
@@ -1290,7 +1314,7 @@ function renderMenu(){try{renderPbBar()}catch(e){}
   $('menuRows').querySelectorAll('tr[data-id]').forEach(menuRow);menuSum();menuFilter();
   $('siRows').innerHTML=S.stockIns.slice(-30).reverse().map(x=>`<tr><td style="white-space:nowrap">${new Date(x.time).toLocaleDateString('en-KE',{day:'numeric',month:'short'})}</td><td>${esc(x.name)}</td><td class="n">${x.unit=='kg'?kg(x.qty):x.qty+' pc'}</td><td class="n">${ksh(x.total)}</td><td>${esc(x.supplier||'—')}</td><td>${x.from=='Credit'?(supOwed(x.supplier)>0?`<span class="tag ref">On credit</span> <button class="link" data-supay="${esc(x.supplier||'')}">Pay</button>`:'<span class="tag">Credit · paid</span>'):esc(x.from=='Cash'?'Drawer':x.from)}</td><td class="n"><button class="link" data-sidel="${x.id}">Undo</button></td></tr>`).join('')||'<tr><td colspan="7" class="note">No stock received yet. Tap <b>+ Stock in from supplier</b> when meat arrives.</td></tr>';
   $('wsRows').innerHTML=(S.wastes||[]).slice(-30).reverse().map(x=>`<tr><td style="white-space:nowrap">${new Date(x.time).toLocaleDateString('en-KE',{day:'numeric',month:'short'})}</td><td>${esc(x.name)}</td><td class="n">${x.unit=='kg'?kg(x.qty):x.qty+' pc'}</td><td>${esc(x.reason)}${x.note?' <span class="note">· '+esc(x.note)+'</span>':''}</td><td class="n">${x.value?ksh(x.value):'—'}</td><td class="n"><button class="link" data-wsdel="${x.id}">Undo</button></td></tr>`).join('')||'<tr><td colspan="6" class="note">No waste recorded yet.</td></tr>';
-  renderSup();renderMoves();
+  renderSup();renderMoves();renderCuts();
 }
 $('menuRows').oninput=e=>{
   const p=prod(e.target.closest('tr').dataset.id),f=e.target.dataset.f;if(!p||!f)return;
@@ -1315,7 +1339,7 @@ $('addForm').onsubmit=e=>{e.preventDefault();
 /* ---------- settings ---------- */
 const SF={sName:'name',sLoc:'loc',sPhone:'phone',sOwnPh:'ownPhone',sMgrPh:'mgrPhone',sMgrWa:'mgrWa',sHours:'hours',sPin:'pin',sTill:'till',sFoot:'footer'};
 function renderSet(){
-  Object.entries(SF).forEach(([id,k])=>$(id).value=S[k]||'');$('sTax').value=S.tax;$('sPaper').value=S.paper||'80';$('sLock').value=String(S.lockMin);$('sEmail').value=S.email||'';renderStaff();renderCloud();renderLog();renderPriv();renderSyncSet();
+  Object.entries(SF).forEach(([id,k])=>$(id).value=S[k]||'');$('sTax').value=S.tax;$('sWkg').value=S.wholeKg??'';$('sPaper').value=S.paper||'80';$('sLock').value=String(S.lockMin);$('sEmail').value=S.email||'';renderStaff();renderCloud();renderLog();renderPriv();renderSyncSet();
   $('bkInfo').textContent=`${S.orders.length} receipt${S.orders.length==1?'':'s'} and ${S.products.length} products on this device.`;
 }
 Object.entries(SF).forEach(([id,k])=>$(id).oninput=e=>{S[k]=e.target.value;save();renderHead()});
@@ -1423,7 +1447,7 @@ const qf=(q,u)=>u=='kg'?kg(q):(+q.toFixed(2))+' pc';
 function lossTable(R){if(!R.loss.length)return `<h3>Meat loss</h3><p class="note">No stock in or waste recorded here. Use <b>+ Stock in</b>, <b>− Waste / loss</b> and <b>✓ Count stock</b> on the Products tab to see how much meat is lost.</p>`;
   const rows=R.loss.map(r=>{const pc=r.bought?r.lost/r.bought*100:null,why=Object.entries(r.why).map(([k,v])=>esc(k)+' '+qf(v,r.unit)).join(' · ');
     return `<tr><td>${esc(r.n)}${why?'<br><span class="note">'+why+'</span>':''}</td><td class="n">${r.bought?qf(r.bought,r.unit):'—'}</td><td class="n">${r.sold?qf(r.sold,r.unit):'—'}</td><td class="n">${r.lost?qf(r.lost,r.unit):'—'}</td><td class="n">${pc==null?'—':`<b${pc>=5?' style="color:#c8102e"':''}>${pc.toFixed(1)}%</b>`}</td><td class="n">${r.value?ksh(r.value):'—'}</td></tr>`}).join('');
-  return `<h3>Meat loss</h3><div class="scroll"><table><thead><tr><th>Product</th><th class="n">Bought</th><th class="n">Sold</th><th class="n">Lost</th><th class="n">Loss %</th><th class="n">KSh lost</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Loss % = meat lost ÷ meat bought in this period. Red means 5% or more, so check that product. Record waste with <b>− Waste / loss</b> and do <b>✓ Count stock</b> often, so the numbers are true.</p>`}
+  return `<h3>Meat loss</h3><div class="scroll"><table><thead><tr><th>Product</th><th class="n">Bought or cut</th><th class="n">Sold or cut up</th><th class="n">Lost</th><th class="n">Loss %</th><th class="n">KSh lost</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Parts made by <b>Cut into parts</b> count as bought, and the whole meat you cut counts as gone out. Loss % = meat lost ÷ meat bought in this period. Red means 5% or more, so check that product. Record waste with <b>− Waste / loss</b> and do <b>✓ Count stock</b> often, so the numbers are true.</p>`}
 function addWaste(p,q,reason,note){const c=p.cost??null,x={id:'w'+Date.now()+Math.floor(Math.random()*1000),br:S.branch||'',time:Date.now(),prodId:p.id,name:p.name,unit:p.unit,qty:r3(q),reason,note:note||'',cost:c,value:c==null?0:Math.round(q*c),by:S.cashier};
   S.wastes.push(x);if(tracked(p))p.stock=r3(p.stock-q);logA('Waste',p.name+' −'+qf(q,p.unit)+' · '+reason);return x}
 function openWs(){$('wsProd').innerHTML=byCat(S.products).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$('wsQty').value='';$('wsNote').value='';$('wsWhy').selectedIndex=0;wsFill();$('wsM').classList.add('on');$('wsQty').focus()}
@@ -1520,6 +1544,41 @@ $('bkFile').onclick=async()=>{const name=((S.name||'Till')+' backup '+dk(Date.no
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);done();toast('Backup saved in Downloads: '+name)};
 $('bkFileIn').onclick=()=>{$('bkPick').value='';$('bkPick').click()};
 $('bkPick').onchange=async()=>{const f=$('bkPick').files[0];if(!f)return;const t=await f.text();$('bkIn').value=t;$('bkErr').textContent='';$('bkGo').click()};
+
+/* ---------- wholesale reminder: a big retail sale may have been meant as wholesale ---------- */
+let wholeOk=false;
+function wholeAsk(){if(wholeOk){wholeOk=false;return false}const lim=S.wholeKg??10;if(S.mode!='retail'||!(lim>0))return false;
+  const kgs=S.cart.reduce((a,l)=>a+(l.unit=='kg'?l.qty:0),0),save=S.cart.reduce((a,l)=>{const p=prod(l.id);return a+(p&&p.wprice&&p.wprice<l.price?Math.round(l.qty*(l.price-p.wprice)):0)},0);
+  if(kgs<lim||save<=0)return false;
+  $('whP').textContent=`This sale has ${kg(r3(kgs))}. With wholesale prices the customer pays ${ksh(sums(S.cart,S.disc,S.tax).total-save)} (${ksh(save)} less).`;$('whM').classList.add('on');$('whYes').focus();return true}
+$('whYes').onclick=()=>{$('whM').classList.remove('on');setMode('wholesale');logA('Wholesale price used','asked at Charge');wholeOk=true;$('charge').click()};
+$('whNo').onclick=()=>{$('whM').classList.remove('on');wholeOk=true;$('charge').click()};
+$('sWkg').oninput=e=>{const v=e.target.value;S.wholeKg=v===''?null:Math.max(0,Math.round(+v)||0);save()};
+
+/* ---------- cutting whole meat into parts ---------- */
+const qtyF=(q,u)=>u=='kg'?kg(r3(q)):r3(q)+' pc';
+function ctParts(){const src=prod($('ctSrc').value);return src?byCat(S.products).filter(p=>p.id!=src.id&&p.cat==src.cat):[]}
+function openCut(){const list=byCat(S.products),def=list.find(p=>/whole/i.test(p.name))||list[0];if(!def)return;
+  $('ctSrc').innerHTML=list.map(p=>`<option value="${p.id}">${esc(p.name)}${tracked(p)?' ('+qtyF(p.stock,p.unit)+' in stock)':''}</option>`).join('');$('ctSrc').value=def.id;$('ctQty').value='';$('ctKg').value='';$('ctCost').checked=false;ctFill();$('ctM').classList.add('on');$('ctQty').focus()}
+function ctFill(){const s=prod($('ctSrc').value);if(!s)return;$('ctQL').textContent=s.unit=='kg'?'How many kg':'How many pieces';$('ctQty').step=s.unit=='kg'?'0.1':'1';$('ctKgL').style.display=s.unit=='kg'?'none':'';
+  $('ctRowsIn').innerHTML=ctParts().map(p=>`<tr data-pp="${p.id}"><td>${esc(p.name)}</td><td class="n"><input type="number" min="0" step="${p.unit=='kg'?0.1:1}" inputmode="decimal" placeholder="0" style="width:6.5em" aria-label="${esc(p.name)} made"> ${p.unit=='kg'?'kg':'pc'}</td><td class="n" data-pc>${p.cost!=null&&p.cost!==''?ksh(p.cost):'—'}</td></tr>`).join('')||'<tr><td colspan="3" class="note">No other products in this category. Add the parts on the Products page first.</td></tr>';ctSum()}
+function ctData(){const s=prod($('ctSrc').value),q=r3(parseFloat($('ctQty').value)||0),w=s&&s.unit=='kg'?q:r3(parseFloat($('ctKg').value)||0),parts=[];
+  $('ctRowsIn').querySelectorAll('tr[data-pp]').forEach(tr=>{const p=prod(tr.dataset.pp),v=r3(parseFloat(tr.querySelector('input').value)||0);if(p&&v>0)parts.push({p,v})});
+  const kgOut=parts.reduce((a,x)=>a+(x.p.unit=='kg'?x.v:0),0),cost=s&&s.cost!=null&&s.cost!==''?q*s.cost:null,val=parts.reduce((a,x)=>a+x.v*x.p.price,0);
+  return {s,q,w,parts,kgOut,cost,val,unitCost:x=>cost==null||!val?null:Math.round(cost*(x.p.price/val))}}
+function ctSum(){const d=ctData();$('ctRowsIn').querySelectorAll('tr[data-pp]').forEach(tr=>{const x=d.parts.find(y=>y.p.id==tr.dataset.pp),c=tr.querySelector('[data-pc]'),p=prod(tr.dataset.pp);c.textContent=x&&$('ctCost').checked&&d.unitCost(x)!=null?ksh(d.unitCost(x))+' new':(p.cost!=null&&p.cost!==''?ksh(p.cost):'—')});
+  if(!d.s||!(d.q>0)){$('ctSum').textContent='';return}const per=d.s.unit=='pc'?' · '+kg(r3(d.kgOut/d.q))+' of parts per '+d.s.name.toLowerCase().replace(/^whole /,''):'';
+  $('ctSum').textContent=`Parts: ${kg(r3(d.kgOut))}${per}${d.w>0?` · yield ${Math.round(d.kgOut/d.w*100)}% · bones and loss ${kg(r3(Math.max(0,d.w-d.kgOut)))}`:''}`;
+  $('ctCost').disabled=d.cost==null;$('ctCost').parentElement.style.opacity=d.cost==null?.5:1}
+$('ctSrc').onchange=ctFill;$('ctQty').oninput=$('ctKg').oninput=$('ctCost').onchange=ctSum;$('ctRowsIn').oninput=ctSum;$('openCt').onclick=openCut;$('ctNo').onclick=()=>$('ctM').classList.remove('on');
+$('ctGo').onclick=()=>{const d=ctData();if(!d.s||!(d.q>0)){toast('Type how much you cut');$('ctQty').focus();return}if(!d.parts.length){toast('Type the parts you made');return}
+  if(tracked(d.s)&&d.q>d.s.stock+1e-9){toast('Only '+qtyF(d.s.stock,d.s.unit)+' of '+d.s.name+' in stock');return}
+  const setC=$('ctCost').checked&&d.cost!=null,rec={id:'k'+Date.now(),br:S.branch||'',time:Date.now(),prodId:d.s.id,name:d.s.name,unit:d.s.unit,qty:d.q,kg:d.w||null,cost:d.cost,by:S.cashier,wasT:tracked(d.s),parts:d.parts.map(x=>({prodId:x.p.id,name:x.p.name,unit:x.p.unit,qty:x.v,wasT:tracked(x.p),old:x.p.cost??null,cost:setC?d.unitCost(x):null}))};
+  if(tracked(d.s))d.s.stock=r3(d.s.stock-d.q);d.parts.forEach(x=>{x.p.stock=r3((tracked(x.p)?x.p.stock:0)+x.v);if(setC)x.p.cost=d.unitCost(x)});
+  S.cuts.push(rec);logA('Cut into parts',d.s.name+' '+qtyF(d.q,d.s.unit)+' → '+d.parts.map(x=>x.p.name+' '+qtyF(x.v,x.p.unit)).join(', ')+(setC?' (buying prices updated)':''));save();$('ctM').classList.remove('on');renderMenu();renderKeys();toast('Saved: '+kg(r3(d.kgOut))+' of parts added to stock')};
+function renderCuts(){$('ctRows').innerHTML=(S.cuts||[]).slice(-30).reverse().map(c=>{const out=c.parts.reduce((a,x)=>a+(x.unit=='kg'?x.qty:0),0);return `<tr><td style="white-space:nowrap">${new Date(c.time).toLocaleDateString('en-KE',{day:'numeric',month:'short'})}</td><td>${esc(c.name)} ${qtyF(c.qty,c.unit)}</td><td>${c.parts.map(x=>esc(x.name)+' '+qtyF(x.qty,x.unit)).join(', ')}</td><td class="n">${kg(r3(out))}</td><td class="n">${c.kg?Math.round(out/c.kg*100)+'%':c.unit=='pc'?kg(r3(out/c.qty))+' each':'—'}</td><td class="n"><button class="link" data-ctdel="${c.id}">Undo</button></td></tr>`}).join('')||'<tr><td colspan="6" class="note">No cutting recorded yet. Tap <b>Cut into parts</b> after you cut whole chickens.</td></tr>'}
+$('ctRows').onclick=e=>{const id=e.target.dataset.ctdel;if(!id)return;const c=S.cuts.find(x=>x.id==id);if(!c)return;
+  ask('Undo this cutting?',`${c.name} ${qtyF(c.qty,c.unit)} goes back into stock and the parts are taken off stock.`,'Undo',()=>{const s=prod(c.prodId);if(s&&tracked(s))s.stock=r3(s.stock+c.qty);c.parts.forEach(x=>{const p=prod(x.prodId);if(!p)return;if(tracked(p))p.stock=x.wasT===false?null:r3(p.stock-x.qty);if(x.cost!=null&&p.cost===x.cost)p.cost=x.old});S.cuts=S.cuts.filter(y=>y!==c);syncDelete('cuts',c);logA('Cutting undone',c.name+' '+qtyF(c.qty,c.unit));save();renderMenu();renderKeys()})};
 
 /* ---------- auto-lock ---------- */
 var lastAct=Date.now();['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},true));
@@ -1637,10 +1696,10 @@ const BRANCHES=[{id:'b1',name:'Silver Meats 1',short:'Juja Road',loc:'Juja Road'
 if(S.branch===undefined){S.branch=/ushrika/i.test(S.loc||'')&&S.orders.length?'b2':''}
 if(!S.syncH)S.syncH={};if(!S.syncDel)S.syncDel=[];
 var VIEW='local',REMOTE={key:'',data:null,at:0,loading:false,err:''},FBT={tok:'',exp:0},syncTimer=null,syncBusy=false;
-const SYNC_COLLS=['orders','payments','expenses','stockIns','supPays','wastes','cashCounts','transfers'];
+const SYNC_COLLS=['orders','payments','expenses','stockIns','supPays','wastes','cashCounts','transfers','cuts'];
 function fbCfg(){return {key:(S.fbKey||'').trim(),proj:(S.fbProj||'').trim()}}
 function fbOn(){return !!(fbCfg().key&&fbCfg().proj&&S.fbAuth&&S.fbAuth.refresh)}
-function SRC(){if(VIEW=='local'){if(!S.branch)return S;const own=a=>(a||[]).filter(r=>!r.br||r.br===S.branch);return {orders:own(S.orders),payments:own(S.payments),expenses:own(S.expenses),stockIns:own(S.stockIns),supPays:own(S.supPays),wastes:own(S.wastes),cashCounts:own(S.cashCounts),transfers:own(S.transfers)}}const d=REMOTE.data||{};if(VIEW=='all')return d;const f=a=>(a||[]).filter(x=>x.br==VIEW);return {orders:f(d.orders),payments:f(d.payments),expenses:f(d.expenses),stockIns:f(d.stockIns),supPays:f(d.supPays),wastes:f(d.wastes),cashCounts:f(d.cashCounts),transfers:f(d.transfers)}}
+function SRC(){if(VIEW=='local'){if(!S.branch)return S;const own=a=>(a||[]).filter(r=>!r.br||r.br===S.branch);return {orders:own(S.orders),payments:own(S.payments),expenses:own(S.expenses),stockIns:own(S.stockIns),supPays:own(S.supPays),wastes:own(S.wastes),cashCounts:own(S.cashCounts),transfers:own(S.transfers),cuts:own(S.cuts)}}const d=REMOTE.data||{};if(VIEW=='all')return d;const f=a=>(a||[]).filter(x=>x.br==VIEW);return {orders:f(d.orders),payments:f(d.payments),expenses:f(d.expenses),stockIns:f(d.stockIns),supPays:f(d.supPays),wastes:f(d.wastes),cashCounts:f(d.cashCounts),transfers:f(d.transfers),cuts:f(d.cuts)}}
 const docId=(c,r)=>c=='orders'?(r.id||((r.br||S.branch||'x')+'-'+r.no+'-'+r.time)):(r.br||S.branch||'x')+'_'+r.id;
 function hashS(t){let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+':'+t.length}
 function syncDelete(c,r){if(!S.branch)return;S.syncDel.push({c,id:docId(c,r)});delete S.syncH[c+'/'+docId(c,r)]}
