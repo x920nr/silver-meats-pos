@@ -51,7 +51,7 @@ nav button[aria-current=true]{background:var(--brown);color:var(--band)}
 .key.has-img i{top:14px;right:14px}
 .pthumb{width:46px;height:35px;object-fit:cover;border-radius:6px;display:block;margin-bottom:2px;border:1px solid #ddd}
 .photo-btn{font-size:12px;white-space:nowrap}
-.key small.low{opacity:1;background:#fff;color:var(--red);border-radius:6px;padding:0 6px;width:max-content;font-weight:700}
+.key small.low{opacity:1;background:#fff;color:#c8102e;border-radius:6px;padding:0 6px;width:max-content;font-weight:700}
 .key i{position:absolute;top:8px;right:8px;font-style:normal;background:#fff;color:var(--brown);border:1.5px solid var(--brown);font-weight:800;font-size:13px;min-width:26px;height:26px;border-radius:13px;display:grid;place-items:center;padding:0 6px}
 .c-Beef{background:var(--brown);color:#fff}.c-Chicken{background:var(--sky);color:var(--brown);box-shadow:inset 0 0 0 1.5px #b9dbe4,inset 0 -4px 0 #b9dbe4}.c-Other{background:#8a7a72;color:#fff}
 .empty{color:var(--mute);padding:30px 0}
@@ -70,7 +70,7 @@ nav button[aria-current=true]{background:var(--brown);color:var(--band)}
 .qty{display:flex;align-items:center;gap:6px;grid-column:1/-1;margin-top:4px}
 .qty button{min-width:34px;height:34px;border-radius:8px;background:#f1e8e6;font-weight:800;color:#1f1110;padding:0 8px}
 .qty em{font-style:normal;min-width:2ch;text-align:center}
-.qty .x{margin-left:auto;background:none;color:var(--red);font-size:13px}
+.qty .x{margin-left:auto;background:none;color:#c8102e;font-size:13px}
 .tot{border-top:1px dashed #d9ccc9;margin-top:6px;padding-top:8px}
 .tot div{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
 .tot .big{font:400 28px Anton,Impact,sans-serif;letter-spacing:.02em;margin-top:6px}
@@ -102,7 +102,7 @@ th{text-align:left;color:var(--mute);font-weight:600;border-bottom:1.5px solid v
 td{padding:8px 6px;border-bottom:1px solid var(--line)}
 .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--soft);white-space:nowrap}
-.tag.mp{background:var(--acc);color:#fff}.tag.ref{background:var(--red);color:#fff}
+.tag.mp{background:var(--acc);color:#fff}.tag.ref{background:#c8102e;color:#fff}
 .link{color:var(--brown);text-decoration:underline;text-underline-offset:3px;font-weight:700;padding:6px}
 td input,td select,.add input,.add select,.form input,.form textarea{width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;min-height:40px}
 .add{display:grid;grid-template-columns:minmax(0,2fr) repeat(6,minmax(0,1fr)) auto;gap:8px;margin:0 0 14px;align-items:end}
@@ -155,11 +155,11 @@ header{background:#fff;color:#111;border-bottom:4px solid #c8102e}header nav but
 .c-Other{background:#4a4a4a;color:#fff;box-shadow:inset 0 -5px 0 #222}
 #cats .chip[data-c]:not([data-c=All])::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:var(--dot,#4a4a4a);box-shadow:0 0 0 1.5px #fff}
 #cats .chip[data-c=Chicken]{--dot:#ffc72c}#cats .chip[data-c=Beef]{--dot:#c8102e}#cats .chip[data-c=Goat]{--dot:#1e6b3a}#cats .chip[data-c=Camel]{--dot:#d2a26a}#cats .chip[data-c=Fish]{--dot:#1565c0}
-:focus-visible{outline-color:#c8102e}.toast button{color:#ff5a6a}.stat{background:#fff;border:1px solid var(--line);border-top:4px solid #c8102e}
+:focus-visible{outline-color:var(--c1)}.toast button{color:#ff5a6a}.stat{background:#fff;border:1px solid var(--line);border-top:4px solid #c8102e}
 
 /* ---------- night mode ---------- */
-:root[data-theme=night]{color-scheme:dark;--bg:#141414;--ink:#f2f2f2;--soft:#1f1f1f;--line:#3a3a3a;--mute:#b3b3b3;--brown:#f2f2f2;--sky:#1f1f1f}
-:root[data-theme=night] header{background:#0b0b0b;color:#f2f2f2;border-bottom-color:#c8102e}
+:root[data-theme=night]{--red:#ff7d8f;--warn:#4a1820;--warnInk:#ffb3bf;color-scheme:dark;--bg:#141414;--ink:#f2f2f2;--soft:#1f1f1f;--line:#3a3a3a;--mute:#b3b3b3;--brown:#f2f2f2;--sky:#1f1f1f}
+:root[data-theme=night] header{background:#0b0b0b;color:#f2f2f2;border-bottom-color:var(--c1)}
 :root[data-theme=night] header nav button{color:#f2f2f2}
 :root[data-theme=night] .who{color:#b3b3b3}:root[data-theme=night] .clock{color:#f2f2f2}
 :root[data-theme=night] .who select{background:#1f1f1f;color:#f2f2f2;border-color:#555}
@@ -550,7 +550,7 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
   <p id="cfP" class="note"></p>
   <div class="act" style="padding:0;border:0;background:none">
     <button class="btn" id="cfNo">Cancel</button>
-    <button class="btn pay sm" id="cfOk" style="background:var(--red)">Yes</button>
+    <button class="btn pay sm" id="cfOk" style="background:#c8102e">Yes</button>
   </div>
 </div></div>
 
@@ -834,7 +834,7 @@ function totHTML(o){
 }
 function renderTicket(){
   const T=sums(S.cart,S.disc,S.tax);
-  $('ticket').innerHTML=`<h2>Sale #${S.next}</h2><div class="sub">${S.mode=='wholesale'?'<b style="color:#c8102e">WHOLESALE</b> · ':''}${esc(S.cashier)} · ${hm(Date.now())}</div>`+
+  $('ticket').innerHTML=`<h2>Sale #${S.next}</h2><div class="sub">${S.mode=='wholesale'?'<b style="color:var(--c1)">WHOLESALE</b> · ':''}${esc(S.cashier)} · ${hm(Date.now())}</div>`+
     (S.cart.length?linesHTML(S.cart,true)+totHTML({sub:T.sub,d:T.d,pct:S.disc,t:T.t,tp:S.tax,total:T.total}):'<p style="text-align:center;color:#6e5c59;padding:18px 0">Tap a product to start the sale.</p>')+
     `<div class="disc" role="group" aria-label="Discount">${[0,5,10].map(p=>`<button data-disc="${p}" aria-pressed="${S.disc==p}">${p?p+'% off':'No discount'}</button>`).join('')}</div>`;
   $('chargeAmt').textContent=ksh(T.total);
@@ -1062,7 +1062,7 @@ function renderOrders(){
   const brName=b=>(BRANCHES.find(x=>x.id==b)||{}).name||'Unknown branch';
   const R=report(selDay),cl=per=='day'&&!remote?S.closes[selDay]:null,isToday=per=='day'&&selDay==dk(Date.now());
   $('closeDay').textContent=per=='day'?'End of day report':per=='week'?'Week report':'Month report';
-  $('closedPill').innerHTML=cl?`<span class="pill ok">Closed by ${esc(cl.by)} at ${hm(cl.at)}</span>${cl.counted!=null?` <span class="pill" style="${cl.diff<0?'background:var(--down);color:#fff':''}">${shortTxt(cl)}</span>`:''}`:'';
+  $('closedPill').innerHTML=cl?`<span class="pill ok">Closed by ${esc(cl.by)} at ${hm(cl.at)}</span>${cl.counted!=null?` <span class="pill" style="${cl.diff<0?'background:var(--down);color:var(--bg)':''}">${shortTxt(cl)}</span>`:''}`:'';
   const when=per=='day'?(isToday?'today':'on '+R.RG.label):'· '+R.RG.label;
   const exRows=R.exps.slice().sort((a,b)=>b.time-a.time).map(e=>`<tr><td style="white-space:nowrap">${new Date(e.time).toLocaleDateString('en-KE',{day:'numeric',month:'short'})}</td><td>${esc(e.cat)}${e.note?' <span class="note">· '+esc(e.note)+'</span>':''}</td><td>${esc(e.from=='Cash'?'Drawer':e.from)}</td><td class="n">${ksh(e.amount)}</td><td class="n">${remote?'<span class="note">'+esc(brName(e.br))+'</span>':`<button class="link" data-exdel="${e.id}">Delete</button>`}</td></tr>`).join('');
   const dayRows=Object.entries(R.days).sort((a,b)=>a[0]<b[0]?-1:1).map(([k,d])=>`<tr><td><button class="link" data-goday="${k}">${new Date(k+'T12:00').toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'})}</button></td><td class="n">${d.n}</td><td class="n">${ksh(d.amt)}</td><td class="n">${ksh(d.profit)}</td><td class="n">${d.exp?ksh(d.exp):'—'}</td><td class="n"><b>${ksh(d.profit-d.exp)}</b></td></tr>`).join('');
@@ -1380,7 +1380,7 @@ $('rcPrint').onclick=()=>{if(!lastOrder)return;
 function renderStaff(){
   const isOwner=role(S.cashier)=='Owner';
   const noPin=S.staff.filter(n=>role(n)!='Cashier'&&!S.pins[n]);
-  $('staffList').innerHTML=`${noPin.length?`<p style="width:100%;margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#fdecee;color:#8e0b20;font-weight:600">Set a PIN for ${noPin.map(esc).join(', ')} — without a PIN, anyone can switch to them and see Sales and Products.</p>`:''}<div class="scroll" style="width:100%"><table><thead><tr><th>Name</th><th>Role</th><th>PIN</th><th></th></tr></thead><tbody>${S.staff.map((n,i)=>`<tr><td><b>${esc(n)}</b>${n==S.cashier?' <small style="color:#c8102e;font-weight:700">(using till now)</small>':''}</td><td><select data-role="${i}" aria-label="Role of ${esc(n)}" ${isOwner?'':'disabled'} style="padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px">${ROLES.map(r=>`<option${r==role(n)?' selected':''}>${r}</option>`).join('')}</select></td><td>${role(n)=='Cashier'?'<span class="note">Not needed</span>':`${S.pins[n]?'<span style="color:#1f8f4e;font-weight:700">Set ✓</span>':'<span style="color:#c8102e;font-weight:700">Not set</span>'} ${isOwner||n==S.cashier?`<button type="button" class="link" data-pin="${i}">${S.pins[n]?'Change':'Set PIN'}</button>`:''}`}</td><td class="n">${S.staff.length>1&&isOwner?`<button type="button" data-rmstaff="${i}" aria-label="Remove ${esc(n)}" style="font-weight:800;font-size:18px;padding:0 6px;color:#c8102e">×</button>`:''}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin:8px 0 0">Owner and Manager see Sales, Products and Settings. Cashiers only see Sell and Customers. Only the Owner can change roles.</p>`;
+  $('staffList').innerHTML=`${noPin.length?`<p style="width:100%;margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--warn,#fdecee);color:var(--warnInk,#8e0b20);font-weight:600">Set a PIN for ${noPin.map(esc).join(', ')} — without a PIN, anyone can switch to them and see Sales and Products.</p>`:''}<div class="scroll" style="width:100%"><table><thead><tr><th>Name</th><th>Role</th><th>PIN</th><th></th></tr></thead><tbody>${S.staff.map((n,i)=>`<tr><td><b>${esc(n)}</b>${n==S.cashier?' <small style="color:var(--c1);font-weight:700">(using till now)</small>':''}</td><td><select data-role="${i}" aria-label="Role of ${esc(n)}" ${isOwner?'':'disabled'} style="padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px">${ROLES.map(r=>`<option${r==role(n)?' selected':''}>${r}</option>`).join('')}</select></td><td>${role(n)=='Cashier'?'<span class="note">Not needed</span>':`${S.pins[n]?'<span style="color:var(--up);font-weight:700">Set ✓</span>':'<span style="color:var(--c1);font-weight:700">Not set</span>'} ${isOwner||n==S.cashier?`<button type="button" class="link" data-pin="${i}">${S.pins[n]?'Change':'Set PIN'}</button>`:''}`}</td><td class="n">${S.staff.length>1&&isOwner?`<button type="button" data-rmstaff="${i}" aria-label="Remove ${esc(n)}" style="font-weight:800;font-size:18px;padding:0 6px;color:var(--c1)">×</button>`:''}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin:8px 0 0">Owner and Manager see Sales, Products and Settings. Cashiers only see Sell and Customers. Only the Owner can change roles.</p>`;
 }
 $('staffList').onchange=e=>{const i=e.target.dataset.role;if(i==null)return;const n=S.staff[i],r=e.target.value;
   if(role(n)=='Owner'&&r!='Owner'&&S.staff.filter(x=>role(x)=='Owner').length==1){toast('There must be at least one Owner');renderStaff();return}
@@ -1501,7 +1501,7 @@ function cashHTML(R){const L=cashRep(R);if(!L.length)return '<p class="note">No 
   return `<div class="scroll"><table><thead><tr><th>Cashier</th><th class="n">Sales</th><th class="n">KSh</th><th class="n">Discounts</th><th class="n">Returns</th><th class="n">Changed to deni</th><th class="n">Cash count</th></tr></thead><tbody>${L.map(c=>`<tr><td><b>${esc(c.nm)}</b></td><td class="n">${c.n}</td><td class="n"><b>${ksh(c.amt)}</b></td><td class="n">${c.disc?ksh(c.disc):'—'}</td><td class="n">${c.rn?c.rn+' · '+ksh(c.ramt):'—'}</td><td class="n">${c.dn?c.dn+' · '+ksh(c.damt):'—'}</td><td class="n">${ccTxt(c)}${c.ccN>1?' <span class="note">('+c.ccN+' days)</span>':''}</td></tr>`).join('')}</tbody></table></div><p class="note">Returns, discounts and receipts changed to deni are normal sometimes. If one cashier has many of them, or the cash is often short, check their receipts.</p>`}
 function lossTable(R){const yh=yieldHTML(R);if(!R.loss.length)return `<h3>Meat loss</h3>${yh}<p class="note">No stock in or waste recorded here. Use <b>+ Stock in</b>, <b>− Waste / loss</b> and <b>✓ Count stock</b> on the Products tab to see how much meat is lost.</p>`;
   const rows=R.loss.map(r=>{const pc=r.bought?r.lost/r.bought*100:null,why=Object.entries(r.why).map(([k,v])=>esc(k)+' '+qf(v,r.unit)).join(' · ');
-    return `<tr><td>${esc(r.n)}${why?'<br><span class="note">'+why+'</span>':''}</td><td class="n">${r.bought?qf(r.bought,r.unit):'—'}</td><td class="n">${r.sold?qf(r.sold,r.unit):'—'}</td><td class="n">${r.lost?qf(r.lost,r.unit):'—'}</td><td class="n">${pc==null?'—':`<b${pc>=5?' style="color:#c8102e"':''}>${pc.toFixed(1)}%</b>`}</td><td class="n">${r.value?ksh(r.value):'—'}</td></tr>`}).join('');
+    return `<tr><td>${esc(r.n)}${why?'<br><span class="note">'+why+'</span>':''}</td><td class="n">${r.bought?qf(r.bought,r.unit):'—'}</td><td class="n">${r.sold?qf(r.sold,r.unit):'—'}</td><td class="n">${r.lost?qf(r.lost,r.unit):'—'}</td><td class="n">${pc==null?'—':`<b${pc>=5?' style="color:var(--c1)"':''}>${pc.toFixed(1)}%</b>`}</td><td class="n">${r.value?ksh(r.value):'—'}</td></tr>`}).join('');
   return `<h3>Meat loss</h3>${yh}<div class="scroll"><table><thead><tr><th>Product</th><th class="n">Bought or cut</th><th class="n">Sold or cut up</th><th class="n">Lost</th><th class="n">Loss %</th><th class="n">KSh lost</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Parts made by <b>Cut into parts</b> count as bought, and the whole meat you cut counts as gone out. Loss % = meat lost ÷ meat bought in this period. Red means 5% or more, so check that product. Record waste with <b>− Waste / loss</b> and do <b>✓ Count stock</b> often, so the numbers are true.</p>`}
 function addWaste(p,q,reason,note){const c=p.cost??null,x={id:'w'+Date.now()+Math.floor(Math.random()*1000),br:S.branch||'',time:Date.now(),prodId:p.id,name:p.name,unit:p.unit,qty:r3(q),reason,note:note||'',cost:c,value:c==null?0:Math.round(q*c),by:S.cashier};
   S.wastes.push(x);if(tracked(p))p.stock=r3(p.stock-q);logA('Waste',p.name+' −'+qf(q,p.unit)+' · '+reason);return x}
@@ -1511,7 +1511,7 @@ $('wsProd').onchange=wsFill;$('wsQty').oninput=wsFill;$('openWs').onclick=openWs
 $('wsGo').onclick=()=>{const p=prod($('wsProd').value),q=r3(parseFloat($('wsQty').value)||0);if(!p||!(q>0)){toast('Type the quantity');return}
   addWaste(p,q,$('wsWhy').value,$('wsNote').value.trim());save();$('wsM').classList.remove('on');renderMenu();toast(`${p.name}: −${qf(q,p.unit)} recorded as ${$('wsWhy').value.toLowerCase()}`)};
 function openCn(){$('cnRows').innerHTML=byCat(S.products).map(p=>`<tr data-cn="${p.id}"><td>${esc(p.name)}</td><td class="n">${tracked(p)?qf(p.stock,p.unit):'<span class="note">not counted</span>'}</td><td class="n"><input type="number" min="0" step="${p.unit=='kg'?'0.1':'1'}" inputmode="decimal" style="width:6.5em" aria-label="Real count for ${esc(p.name)}"> ${p.unit=='kg'?'kg':'pc'}</td><td class="n" data-df></td></tr>`).join('');$('cnM').classList.add('on')}
-$('cnRows').oninput=e=>{const tr=e.target.closest('tr');if(!tr)return;const p=prod(tr.dataset.cn),v=e.target.value,c=tr.querySelector('[data-df]');if(v===''||!tracked(p)){c.textContent='';return}const d=r3(parseFloat(v)-p.stock);c.innerHTML=d<0?`<b style="color:#c8102e">−${qf(-d,p.unit)}</b>`:d>0?'+'+qf(d,p.unit):'✓'};
+$('cnRows').oninput=e=>{const tr=e.target.closest('tr');if(!tr)return;const p=prod(tr.dataset.cn),v=e.target.value,c=tr.querySelector('[data-df]');if(v===''||!tracked(p)){c.textContent='';return}const d=r3(parseFloat(v)-p.stock);c.innerHTML=d<0?`<b style="color:var(--c1)">−${qf(-d,p.unit)}</b>`:d>0?'+'+qf(d,p.unit):'✓'};
 $('openCn').onclick=openCn;$('cnNo').onclick=()=>$('cnM').classList.remove('on');
 $('cnGo').onclick=()=>{let short=0,n=0,val=0;$('cnRows').querySelectorAll('tr[data-cn]').forEach(tr=>{const v=tr.querySelector('input').value;if(v==='')return;const p=prod(tr.dataset.cn),real=r3(parseFloat(v)||0);if(!p)return;n++;
     if(tracked(p)&&real<p.stock){const x=addWaste(p,p.stock-real,'Missing (stock count)','Till said '+qf(p.stock,p.unit));short++;val+=x.value}
@@ -1681,7 +1681,7 @@ $('cloudSave').onclick=()=>cloudSave(true);$('cloudLoad').onclick=cloudLoad;
 
 /* ---------- activity log view ---------- */
 function renderLog(){const q=($('logQ').value||'').trim().toLowerCase();const L=(S.log||[]).slice().reverse().filter(x=>!q||(x.by+' '+x.a+' '+x.d).toLowerCase().includes(q)).slice(0,300);
-  $('logRows').innerHTML=L.length?L.map(x=>`<tr${/DELETED|Refund|cleared|Discount/.test(x.a)?' style="background:#fdecee"':''}><td style="white-space:nowrap">${new Date(x.t).toLocaleString('en-KE',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</td><td>${esc(x.by)}</td><td><b>${esc(x.a)}</b> ${esc(x.d)}</td></tr>`).join(''):'<tr><td colspan="3" class="note">Nothing recorded yet.</td></tr>'}
+  $('logRows').innerHTML=L.length?L.map(x=>`<tr${/DELETED|Refund|cleared|Discount/.test(x.a)?' style="background:var(--warn,#fdecee)"':''}><td style="white-space:nowrap">${new Date(x.t).toLocaleString('en-KE',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</td><td>${esc(x.by)}</td><td><b>${esc(x.a)}</b> ${esc(x.d)}</td></tr>`).join(''):'<tr><td colspan="3" class="note">Nothing recorded yet.</td></tr>'}
 $('logQ').oninput=renderLog;
 $('logCopy').onclick=()=>copy((S.log||[]).map(x=>new Date(x.t).toLocaleString('en-KE')+' | '+x.by+' | '+x.a+' '+x.d).join('\n'),'Activity log copied');
 
@@ -1708,7 +1708,7 @@ function openAlerts(){const A=alertItems(),h=new Date().getHours();
   $('alT').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(S.cashier?', '+S.cashier:'');
   $('alDate').textContent=new Date().toLocaleDateString('en-KE',{weekday:'long',day:'numeric',month:'long'});
   const sec=(title,rows)=>rows.length?`<h4 style="margin:12px 0 6px">${title}</h4><div style="display:grid;gap:6px">${rows.join('')}</div>`:'';
-  const row=(a,b,red)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:${red?'#fdecee':'var(--soft)'}"><span>${a}</span><b style="white-space:nowrap">${b}</b></div>`;
+  const row=(a,b,red)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:${red?'var(--warn,#fdecee)':'var(--soft)'}${red?';color:var(--warnInk,#8e0b20)':''}"><span>${a}</span><b style="white-space:nowrap">${b}</b></div>`;
   $('alBody').innerHTML=A.n?
     sec('⚠️ Low stock — order more',A.low.map(({p})=>row(esc(p.name),p.stock<=0?'OUT':(p.unit=='kg'?kg(p.stock):p.stock+' pc')+' left',p.stock<=0)))+
     sec('💰 Customers overdue (no payment 7+ days)',A.od.map(({c})=>row(esc(c.name)+(c.phone?' · '+esc(c.phone):''),ksh(balance(c.id)),true)))+
@@ -1734,7 +1734,7 @@ function supList(){const m={};(S.stockIns||[]).filter(x=>x.from=='Credit').forEa
   return Object.values(m).map(r=>Object.assign(r,{owed:supOwed(r.name)})).sort((a,b)=>b.owed-a.owed)}
 function renderSup(){const L=supList(),tot=L.reduce((a,r)=>a+Math.max(0,r.owed),0);
   $('supTitle').textContent=tot?`Suppliers you owe (deni): ${ksh(tot)}`:'Suppliers you owe (deni)';
-  $('supRows').innerHTML=L.length?L.map(r=>`<tr><td><b>${esc(r.name||'Unnamed supplier')}</b></td><td class="n"><b style="color:${r.owed>0?'#c8102e':'inherit'}">${ksh(Math.max(0,r.owed))}</b></td><td>${r.lastPay?new Date(r.lastPay).toLocaleDateString('en-KE',{day:'numeric',month:'short'}):'—'}</td><td class="n" style="white-space:nowrap">${r.owed>0?`<button class="btn pay sm" style="min-height:36px;padding:4px 14px" data-supay="${esc(r.name)}">Pay</button>`:'<span class="tag">Paid up</span>'} <button class="link" data-supst="${esc(r.name)}">Statement</button></td></tr>`).join(''):'<tr><td colspan="4" class="note">No supplier deni. When meat comes on credit, choose <b>Paid from: Not paid yet</b> in Stock in.</td></tr>'}
+  $('supRows').innerHTML=L.length?L.map(r=>`<tr><td><b>${esc(r.name||'Unnamed supplier')}</b></td><td class="n"><b style="color:${r.owed>0?'var(--c1)':'inherit'}">${ksh(Math.max(0,r.owed))}</b></td><td>${r.lastPay?new Date(r.lastPay).toLocaleDateString('en-KE',{day:'numeric',month:'short'}):'—'}</td><td class="n" style="white-space:nowrap">${r.owed>0?`<button class="btn pay sm" style="min-height:36px;padding:4px 14px" data-supay="${esc(r.name)}">Pay</button>`:'<span class="tag">Paid up</span>'} <button class="link" data-supst="${esc(r.name)}">Statement</button></td></tr>`).join(''):'<tr><td colspan="4" class="note">No supplier deni. When meat comes on credit, choose <b>Paid from: Not paid yet</b> in Stock in.</td></tr>'}
 let spyName='';
 function openSupPay(name){spyName=name;const owed=supOwed(name);$('spyT').textContent='Pay '+(name||'unnamed supplier');$('spyInfo').textContent='You owe '+ksh(owed);$('spyAmt').value='';$('spyNote').value='';$('spyFrom').value='Cash';
   $('spyQuick').innerHTML=[...new Set([owed,1000,5000,10000,20000].filter(v=>v>0&&v<=owed))].slice(0,5).map((v,i)=>`<button class="chip" data-a="${v}">${i==0?'Full '+v.toLocaleString('en-KE'):v.toLocaleString('en-KE')}</button>`).join('');updSpy();$('spyM').classList.add('on');$('spyAmt').focus()}
