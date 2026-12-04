@@ -1354,7 +1354,7 @@ $('menuRows').oninput=e=>{
   save();menuRow(e.target.closest('tr'));menuSum();
 };
 $('menuRows').addEventListener('focusin',e=>{if(e.target.dataset.f)e.target.dataset.old=e.target.value});
-$('menuRows').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const tr=e.target.closest('tr'),p=tr&&prod(tr.dataset.id);if(!p)return;const old=e.target.dataset.old??'',nv=e.target.value;if(old===nv)return;const L={name:'name',price:'retail price',wprice:'wholesale price',cost:'buying price',stock:'stock',cat:'category',unit:'sold by'};logA('Product changed',p.name+': '+L[f]+' '+(old||'—')+' → '+(nv||'—'));if(['price','wprice','cost'].includes(f)){priceLog(p.name,f,old,nv,'Products page');renderPH()}save();e.target.dataset.old=nv});
+$('menuRows').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const tr=e.target.closest('tr'),p=tr&&prod(tr.dataset.id);if(!p)return;const old=e.target.dataset.old??'',nv=e.target.value;if(old===nv)return;const L={name:'name',price:'retail price',wprice:'wholesale price',cost:'buying price',stock:'stock',cat:'category',unit:'sold by'};logA('Product changed',p.name+': '+L[f]+' '+(old||'—')+' → '+(nv||'—'));if(['price','wprice','cost'].includes(f)){priceLog(p.name,f,old,nv,'Products page');renderPH()}if((f=='wprice'||f=='price')&&p.wprice&&p.wprice>p.price)toast('Check '+p.name+': wholesale price '+ksh(p.wprice)+' is higher than retail '+ksh(p.price));save();e.target.dataset.old=nv});
 $('menuRows').onclick=e=>{if(e.target.dataset.img){imgFor=e.target.dataset.img;$('imgFile').value='';$('imgFile').click();return}
   if(e.target.dataset.imgdel){const p=prod(e.target.dataset.imgdel);if(p){delete p.img;p.imgT=Date.now();logA('Photo removed',p.name);save();renderMenu();renderKeys()}return}
   if(e.target.dataset.si){openSi(e.target.dataset.si);return}const id=e.target.dataset.del;if(!id)return;const p=prod(id);
@@ -1604,8 +1604,8 @@ $('bkPick').onchange=async()=>{const f=$('bkPick').files[0];if(!f)return;const t
 let wholeOk=false;
 function wholeAsk(){if(wholeOk){wholeOk=false;return false}const lim=S.wholeKg??10;if(S.mode!='retail'||!(lim>0))return false;
   const kgs=S.cart.reduce((a,l)=>a+(l.unit=='kg'?l.qty:0),0),save=S.cart.reduce((a,l)=>{const p=prod(l.id);return a+(p&&p.wprice&&p.wprice<l.price?Math.round(l.qty*(l.price-p.wprice)):0)},0);
-  if(kgs<lim||save<=0)return false;
-  $('whP').textContent=`This sale has ${kg(r3(kgs))}. With wholesale prices the customer pays ${ksh(sums(S.cart,S.disc,S.tax).total-save)} (${ksh(save)} less).`;$('whM').classList.add('on');$('whYes').focus();return true}
+  if(kgs<lim)return false;
+  $('whP').textContent=save>0?`This sale has ${kg(r3(kgs))}. With wholesale prices the customer pays ${ksh(sums(S.cart,S.disc,S.tax).total-save)} (${ksh(save)} less).`:`This sale has ${kg(r3(kgs))}. Is this a wholesale customer? The wholesale price of these products is the same as retail, so the total stays ${ksh(sums(S.cart,S.disc,S.tax).total)}, but the sale is counted as wholesale.`;$('whM').classList.add('on');$('whYes').focus();return true}
 $('whYes').onclick=()=>{$('whM').classList.remove('on');setMode('wholesale');logA('Wholesale price used','asked at Charge');wholeOk=true;$('charge').click()};
 $('whNo').onclick=()=>{$('whM').classList.remove('on');wholeOk=true;$('charge').click()};
 $('sWkg').oninput=e=>{const v=e.target.value;S.wholeKg=v===''?null:Math.max(0,Math.round(+v)||0);save()};
