@@ -293,6 +293,27 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
 #pbBar>.note{display:none}
 #pbBar .chip{flex-shrink:0}
 }
+/* ---- Customer privacy card ---- */
+.pv-keep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.pv-keep>div{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.pv-keep span{grid-row:span 2;font-size:22px}
+.pv-keep b{font-size:15px}
+.pv-keep small{color:var(--mute);font-size:12.5px}
+.pv-note{border:1px solid var(--line);border-left:4px solid var(--c1);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.pv-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.pv-head .note{font-size:12.5px;margin:0}
+#privText{margin:0 0 12px;font-size:15px;line-height:1.55}
+.pv-act{display:flex;flex-wrap:wrap;gap:8px}
+.pv-act .btn{flex:0 0 auto;min-height:40px!important;padding:7px 14px}
+.pv-act .btn.pay{background:#c8102e;color:#fff;border-color:#c8102e}
+.pv-sw{display:flex;gap:12px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.pv-sw input{width:22px;height:22px;margin:2px 0 0;flex:0 0 auto;accent-color:#c8102e}
+.pv-sw span{display:grid;gap:2px}
+.pv-sw small{color:var(--mute);font-size:12.5px}
+.pv-do{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft)}
+.pv-do ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.pv-do li{font-size:14.5px}
+@media (max-width:700px){.pv-keep{grid-template-columns:1fr}.pv-act .btn{flex:1 1 auto}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
@@ -464,10 +485,28 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
     </div>
     <div class="card">
       <h3>Customer privacy</h3>
-      <p class="note">The till keeps customer <b>names and phone numbers</b>. Show or send this notice to customers, and only save a phone number when the customer agrees.</p>
-      <pre class="rep" id="privText" style="white-space:pre-wrap"></pre>
-      <div class="row"><button class="btn" id="privCopy">Copy notice</button><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sPrivRc" style="width:20px;height:20px"> Print a short privacy line on receipts</label></div>
-      <p class="note" style="margin-top:10px">Kenya's Data Protection Act applies to personal data. This notice is a simple starting point, not legal advice: ask the ODPC or a lawyer what your shop must do.</p>
+      <p class="note" style="margin:0 0 12px">Customers trust you with their details. Here is what the till keeps, and a notice you can give them.</p>
+      <div class="pv-keep">
+        <div><span aria-hidden="true">👤</span><b>Names</b><small>on receipts and deni</small></div>
+        <div><span aria-hidden="true">📞</span><b>Phone numbers</b><small>only if the customer agrees</small></div>
+        <div><span aria-hidden="true">🧾</span><b>What they bought</b><small>and the deni they owe</small></div>
+      </div>
+      <div class="pv-note">
+        <div class="pv-head"><b>Notice for customers</b><span class="note">Send it on WhatsApp or put it on the wall</span></div>
+        <p id="privText"></p>
+        <div class="pv-act"><button class="btn" id="privCopy" type="button">Copy notice</button><a class="btn pay sm" id="privWa" target="_blank" rel="noopener">Send on WhatsApp</a></div>
+      </div>
+      <label class="pv-sw"><input type="checkbox" id="sPrivRc"><span><b>Print a privacy line on receipts</b><small>Adds: "Your details are used only for receipts and credit. Ask us to delete them."</small></span></label>
+      <div class="pv-do">
+        <b>Good habits</b>
+        <ul>
+          <li>Ask before you save a customer's phone number.</li>
+          <li>If a customer asks, delete their details: <b>Customers → Delete</b>.</li>
+          <li>Never share your customer list in WhatsApp groups or with other people.</li>
+          <li>Lock the till (<b>Lock</b> button) when you leave the counter.</li>
+        </ul>
+      </div>
+      <p class="note" style="margin:12px 0 0">Kenya's Data Protection Act applies to personal data. This is a simple starting point, not legal advice: ask the ODPC or a lawyer what your shop must do.</p>
     </div>
     <div class="card">
       <h3>Backup</h3>
@@ -1875,8 +1914,8 @@ $('logQ').oninput=renderLog;
 $('logCopy').onclick=()=>copy((S.log||[]).map(x=>new Date(x.t).toLocaleString('en-KE')+' | '+x.by+' | '+x.a+' '+x.d).join('\n'),'Activity log copied');
 
 /* ---------- privacy notice ---------- */
-const privNotice=()=>`${S.name||'Our shop'} keeps your name and phone number only to make your receipts, send them to you on WhatsApp, and keep track of credit (deni) you owe. We do not sell or share them. They are stored on our shop's own devices. Ask us any time to see, correct or delete your details.${S.phone?' Call '+S.phone+'.':''}`;
-function renderPriv(){$('privText').textContent=privNotice();$('sPrivRc').checked=!!S.privRc}
+const privNotice=()=>`${S.name||'Our shop'} keeps your name and phone number only to make your receipts, send them to you on WhatsApp, and keep track of credit (deni) you owe. We do not sell or share them. They are kept on our shop's own devices${typeof fbOn=='function'&&fbOn()?" and in our shop's private online account":''}. Ask us any time to see, correct or delete your details.${S.phone?' Call '+S.phone+'.':''}`;
+function renderPriv(){$('privText').textContent=privNotice();$('privWa').href=wa(privNotice());$('sPrivRc').checked=!!S.privRc}
 $('privCopy').onclick=()=>copy(privNotice(),'Privacy notice copied');
 $('sPrivRc').onchange=e=>{S.privRc=e.target.checked;save()};
 $('sEmail').oninput=e=>{S.email=e.target.value.trim();save()};
