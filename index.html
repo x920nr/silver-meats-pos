@@ -471,6 +471,17 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
   <div class="due" id="due"></div>
   <p class="note" id="bkPay" style="margin:-6px 0 10px;font-weight:700"></p>
   <div id="custBox" style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;margin-bottom:12px"><label class="note" style="display:grid;gap:4px">Customer name (optional)<input id="custName" class="big-in" maxlength="40" placeholder="e.g. John" autocomplete="off" autocorrect="off" spellcheck="false" style="font-size:17px"></label><label class="note" style="display:grid;gap:4px">Phone (optional)<input id="custPh" class="big-in" maxlength="16" inputmode="tel" placeholder="07…" style="font-size:17px"></label><p class="note" style="grid-column:1/-1;margin:0;font-size:13px">Only save a phone number if the customer agrees.</p></div>
+  <div id="dlWrap" style="margin:0 0 12px"><label style="display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="dlOn" style="width:20px;height:20px"> 🛵 Delivery (boda boda)</label>
+    <div id="dlBox" hidden style="margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
+      <div class="form" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr)">
+        <label class="note">Deliver to (place)<input id="dlPlace" class="big-in" maxlength="60" placeholder="e.g. Ruiru, Kimbo stage" style="font-size:16px"></label>
+        <label class="note">Rider<input id="dlRider" class="big-in" maxlength="30" placeholder="name" style="font-size:16px"></label>
+        <label class="note">Delivery fee<input id="dlFee" class="big-in" type="number" min="0" step="10" inputmode="numeric" placeholder="KSh 0" style="font-size:16px"></label>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="dlPayR" checked> Pay the rider this fee from the drawer now</label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="dlLater"> Customer pays when the meat arrives</label>
+      <p class="note" style="margin:6px 0 0">Type the customer name and phone above, so the rider can call.</p>
+    </div></div>
   <div id="rwBox" style="margin:0 0 12px"></div>
   <div class="tabs" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="chip" id="mCash" aria-pressed="true">Cash</button><button class="chip" id="mMp" aria-pressed="false">M-Pesa</button><button class="chip" id="mSp" aria-pressed="false">Cash + M-Pesa</button><button class="chip" id="mCr" aria-pressed="false">Credit</button></div>
   <div id="cashBox">
@@ -948,7 +959,15 @@ function bkValue(items){return items.reduce((a,l)=>{const p=prod(l.id);return a+
 function bkCur(){return S.cartBk&&(S.bookings||[]).find(x=>x.id==S.cartBk&&x.status=='open')||null}
 function bkDep(){const b=bkCur();return b&&b.dep?Math.min(b.dep,sums(S.cart,S.disc,S.tax).total):0}
 /* what the customer pays now: the sale total minus a deposit paid before */
-function payTot(){const T=sums(S.cart,S.disc,S.tax);return {...T,total:T.total-bkDep()}}
+function payTot(){const T=sums(S.cart,S.disc,S.tax);return {...T,total:T.total-bkDep()+dlFee()}}
+/* ---------- delivery by boda boda ---------- */
+function dlFee(){return $('dlOn').checked?Math.max(0,Math.round(parseFloat($('dlFee').value)||0)):0}
+function dlLater(){return $('dlOn').checked&&$('dlLater').checked}
+function dlTabs(){const l=dlLater();document.querySelector('#payM .tabs').style.display=l?'none':'';if(l)['cashBox','mpBox','spBox','crBox'].forEach(i=>$(i).style.display='none');else setMethod(method);updChange()}
+$('dlOn').onchange=()=>{$('dlBox').hidden=!$('dlOn').checked;if(!$('dlOn').checked)$('dlLater').checked=false;dlTabs();payRefresh()};
+$('dlFee').oninput=payRefresh;$('dlLater').onchange=()=>{if($('dlLater').checked)setMethod('Cash');dlTabs()};
+function dlHTML(){if(VIEW!='local')return '';const t0=new Date(selDay+'T00:00').getTime(),t1=t0+864e5,L=S.orders.filter(o=>o.dl&&o.status!='Refunded'&&(o.status=='Pending'||(per=='day'&&o.time>=t0&&o.time<t1))).sort((a,b)=>b.time-a.time);if(!L.length)return '';
+  return `<section class="dc"><h3>🛵 Deliveries</h3><div class="scroll"><table><thead><tr><th>#</th><th>Customer</th><th>Deliver to</th><th>Rider</th><th class="n">Total</th><th>Status</th><th></th></tr></thead><tbody>${L.map(o=>`<tr><td>${o.no}</td><td>${esc(o.customer||'—')}${o.custPhone?'<div class="note">'+esc(o.custPhone)+'</div>':''}</td><td>${esc(o.dl.place||'—')}</td><td>${esc(o.dl.rider||'—')}</td><td class="n"><b>${ksh(o.total)}</b>${o.dfee?'<div class="note">fee '+ksh(o.dfee)+'</div>':''}</td><td>${o.status=='Pending'?'<b style="color:var(--c1)">Not paid yet</b>'+(o.time<t0?'<div class="note">sent '+new Date(o.time).toLocaleDateString('en-KE',{day:'numeric',month:'short'})+'</div>':''):o.dl.done?'<b style="color:var(--up)">Delivered</b>':'On the way'}</td><td class="n" style="white-space:nowrap">${o.status=='Pending'?`<button class="btn pay sm" type="button" data-dlpay="${o.no}" data-m="Cash">Paid cash</button> <button class="btn sm" type="button" data-dlpay="${o.no}" data-m="M-Pesa">Paid M-Pesa</button> <button class="link" type="button" data-dlno="${o.no}">Cancel</button>`:o.dl.done?'':`<button class="btn sm" type="button" data-dldone="${o.no}">Delivered</button>`}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin:8px 0 0">When the rider brings the money, tap <b>Paid cash</b> or <b>Paid M-Pesa</b>. The sale is counted on the day the money comes in.</p></section>`}
 function bkRowHTML(){return `<div class="row" data-bkr style="gap:6px;align-items:center;flex-wrap:nowrap"><select class="big-in" style="flex:2;min-width:0;font-size:16px">${byCat(S.products).map(p=>`<option value="${p.id}">${esc(p.name)}${p.unit=='kg'?' (kg)':' (pc)'}</option>`).join('')}</select><input class="big-in" type="number" min="0" step="0.5" inputmode="decimal" placeholder="how much" style="flex:1;min-width:0;font-size:16px"><button class="link" type="button" data-bkx aria-label="Remove">✕</button></div>`}
 function bkItems(){return [...document.querySelectorAll('#bkItems [data-bkr]')].map(r=>{const p=prod(r.querySelector('select').value),q=r3(parseFloat(r.querySelector('input').value)||0);return p&&q>0?{id:p.id,name:p.name,unit:p.unit,qty:q}:null}).filter(Boolean)}
 function bkSum(){const it=bkItems();$('bkSum').textContent=it.length?'About '+ksh(bkValue(it))+' at today\'s retail prices.':''}
@@ -991,7 +1010,7 @@ function setMethod(m){method=m;$('mCash').setAttribute('aria-pressed',m=='Cash')
 function updSplit(){const T=payTot(),mp=Math.round(parseFloat($('spMp').value)||0),ca=Math.round(parseFloat($('spCash').value)||0),diff=mp+ca-T.total;
   $('spLbl').textContent=diff<0?'Still to pay':'Change (cash)';$('spRem').textContent=ksh(Math.abs(diff));$('spRem').style.color=diff<0?'#c8102e':'';
   const ok=mp>0&&ca>0&&mp<=T.total&&diff>=0;$('payDone').disabled=!ok;$('payDone').textContent='Complete'}
-function updChange(){if(method=='Split'){updSplit();return}
+function updChange(){if(dlLater()){$('payDone').disabled=false;$('payDone').textContent='Send for delivery';return}if(method=='Split'){updSplit();return}
   const T=payTot(),v=parseFloat($('tend').value)||0,c=v-T.total,cv=$('crCust').value,ok=method=='M-Pesa'||(method=='Credit'?(cv&&cv!='new')||(cv=='new'&&$('crName').value.trim()):(!v||c>=0));
   $('chg').textContent=method=='Cash'&&v?(c>=0?ksh(c):'Short '+ksh(-c)):'KSh 0';
   $('payDone').disabled=!ok;$('payDone').textContent=method=='M-Pesa'?'M-Pesa received':method=='Credit'?'Add to account':'Complete';
@@ -1003,6 +1022,7 @@ function payRefresh(){const T=payTot(),b=bkCur(),dep=bkDep();$('due').textConten
 $('charge').onclick=()=>{if(wholeAsk())return;
   $('tend').value='';$('mpCode').value='';$('spMp').value='';$('spCash').value='';$('spCash').dataset.auto='1';$('spCode').value='';$('custName').value='';$('custPh').value='';
   {const b=bkCur();if(b){$('custName').value=b.name;$('custPh').value=b.phone||''}}rwOn=false;
+  $('dlOn').checked=false;$('dlBox').hidden=true;['dlPlace','dlRider','dlFee'].forEach(i=>$(i).value='');$('dlPayR').checked=true;$('dlLater').checked=false;document.querySelector('#payM .tabs').style.display='';
   renderCrSelect();setMethod('Cash');payRefresh();updRw();$('payM').classList.add('on');$('tend').focus();
 };
 $('quick').onclick=e=>{const t=e.target.dataset.t;if(t){$('tend').value=t;updChange()}};
@@ -1020,13 +1040,17 @@ $('payDone').onclick=()=>{
   const T=sums(S.cart,S.disc,S.tax);let cr=null;if(method=='Credit'){cr=crCustomer();if(!cr)return}
   const o={no:S.next++,time:Date.now(),items:S.cart.map(l=>({...l})),sub:T.sub,disc:T.d,discPct:S.disc,tax:T.t,taxPct:S.tax,total:T.total,method,status:'Paid',cashier:S.cashier,mode:S.mode,br:S.branch||''};o.id=(S.branch||'x')+'-'+o.no+'-'+o.time;
   if(method!='Credit'){const c=$('custName').value.trim(),ph=$('custPh').value.trim();if(c)o.customer=c;if(ph)o.custPhone=ph}
-  const bk=bkCur(),dep=bkDep();if(bk){o.bk=bk.id;if(dep)o.dep=dep}
-  if(method=='Cash'){o.tendered=parseFloat($('tend').value)||o.total-dep;o.change=o.tendered-(o.total-dep)}
+  const bk=bkCur(),dep=bkDep(),fee=dlFee(),later=dlLater();if(bk){o.bk=bk.id;if(dep)o.dep=dep}
+  if($('dlOn').checked){o.dl={place:$('dlPlace').value.trim(),rider:$('dlRider').value.trim(),fee};if(fee){o.dfee=fee;o.total+=fee}}
+  if(later){o.status='Pending';o.method='On delivery';o.sentAt=o.time;const c=$('custName').value.trim(),ph=$('custPh').value.trim();if(c)o.customer=c;if(ph)o.custPhone=ph}
+  if(later){}else if(method=='Cash'){o.tendered=parseFloat($('tend').value)||o.total-dep;o.change=o.tendered-(o.total-dep)}
   else if(method=='Split'){const mp=Math.round(parseFloat($('spMp').value)||0),ca=Math.round(parseFloat($('spCash').value)||0);o.split={mp,cash:o.total-mp,given:ca};o.change=ca-(o.total-dep-mp);const c=$('spCode').value.trim().toUpperCase();if(c)o.code=c}
   else if(method=='M-Pesa')o.code=$('mpCode').value.trim().toUpperCase();
   else if(method=='Credit'){o.custId=cr.id;o.customer=cr.name}
   if(rwOn){o.rw=true;logA('Reward given',(o.customer||'')+' '+o.discPct+'% = '+ksh(o.disc))}rwOn=false;
   if(bk){bk.status='done';bk.end=Date.now();bk.no=o.no;S.cartBk=null;if(dep){if(method=='Credit')bkPay(dep,'Deposit',bk,'Deposit from order',o.custId);else bkPay(-dep,method=='M-Pesa'?'M-Pesa':'Cash',bk,'Deposit used on receipt #'+o.no)}logA('Customer order sold',bk.name+' · receipt #'+o.no)}
+  if(o.dl&&fee&&$('dlPayR').checked){S.expenses.push({id:'e'+Date.now(),br:S.branch||'',time:Date.now(),cat:'Transport',amount:fee,from:'Cash',note:'Delivery rider'+(o.dl.rider?' '+o.dl.rider:'')+' · receipt #'+o.no,by:S.cashier})}
+  if(o.dl)logA(later?'Sent for delivery (not paid yet)':'Delivery',(o.customer||'')+' → '+(o.dl.place||'')+(o.dl.rider?' · rider '+o.dl.rider:'')+' · '+ksh(o.total));
   moveStock(o,-1);S.orders.push(o);if(o.disc)logA('Discount given','Receipt #'+o.no+' '+o.discPct+'% = '+ksh(o.disc));S.cart=[];S.disc=0;save();
   $('payM').classList.remove('on');openReceipt(o);renderReg();
 };
@@ -1044,8 +1068,8 @@ function receiptText(o){
 function openReceipt(o){
   lastOrder=o;
   $('rcPaper').innerHTML=`<img src="${LOGO}" alt="" style="display:block;width:140px;height:140px;margin:0 auto 6px"><h2>${esc(shopName(o))}</h2>${head(o).map(h=>`<div class="hd">${esc(h)}</div>`).join('')}${o.ret?`<div class="sub" style="margin-top:8px;color:#c8102e;font-weight:800">RETURN of receipt #${o.ret}</div>`:''}<div class="sub" style="margin-top:8px">Receipt #${o.no} · ${new Date(o.time).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}${o.cashier?'<br>Served by '+esc(o.cashier):''}${o.mode=='wholesale'?'<br><b style="color:#c8102e">WHOLESALE SALE</b>':''}${o.customer&&o.method!='Credit'?'<br>Customer: <b>'+esc(o.customer)+'</b>':''}</div>`+
-    linesHTML(o.items,false)+totHTML({sub:o.sub,d:o.disc,pct:o.discPct,t:o.tax,tp:o.taxPct,total:o.total})+
-    `<div class="tot">${o.dep?`<div><span>Deposit paid before</span><span>−${ksh(o.dep)}</span></div>`:''}${o.method=='Credit'?`<div><span>On credit (deni)</span><span>${ksh(o.total)}</span></div><div><span>Customer</span><span>${esc(o.customer||'')}</span></div><div style="font-size:1.15em;font-weight:800;border-top:2px solid #111;padding-top:4px;margin-top:2px"><b>BALANCE OWED</b><b>${ksh(balance(o.custId))}</b></div>`:(o.method=='Split'?`<div><span>Paid · M-Pesa</span><span>${ksh(o.split.mp)}</span></div><div><span>Paid · Cash</span><span>${ksh(o.split.given)}</span></div>`:`<div><span>Paid · ${o.method}</span><span>${ksh(o.tendered||o.total-(o.dep||0))}</span></div>`)}${o.change?`<div><span>Change</span><span>${ksh(o.change)}</span></div>`:''}${o.code?`<div><span>M-Pesa ref</span><span>${esc(o.code)}</span></div>`:''}</div>`+
+    linesHTML(o.items,false)+totHTML({sub:o.sub,d:o.disc,pct:o.discPct,t:o.tax,tp:o.taxPct,total:o.total-(o.dfee||0)})+(o.dl?`<div class="tot">${o.dfee?`<div><span>Delivery fee</span><span>${ksh(o.dfee)}</span></div><div style="font-weight:800"><span>TOTAL</span><span>${ksh(o.total)}</span></div>`:''}<div><span>Delivery to</span><span>${esc(o.dl.place||'—')}</span></div>${o.dl.rider?`<div><span>Rider</span><span>${esc(o.dl.rider)}</span></div>`:''}</div>`:'')+
+    `<div class="tot">${o.dep?`<div><span>Deposit paid before</span><span>−${ksh(o.dep)}</span></div>`:''}${o.method=='Credit'?`<div><span>On credit (deni)</span><span>${ksh(o.total)}</span></div><div><span>Customer</span><span>${esc(o.customer||'')}</span></div><div style="font-size:1.15em;font-weight:800;border-top:2px solid #111;padding-top:4px;margin-top:2px"><b>BALANCE OWED</b><b>${ksh(balance(o.custId))}</b></div>`:(o.method=='Split'?`<div><span>Paid · M-Pesa</span><span>${ksh(o.split.mp)}</span></div><div><span>Paid · Cash</span><span>${ksh(o.split.given)}</span></div>`:o.status=='Pending'?`<div style="font-weight:800"><span>TO PAY ON DELIVERY</span><span>${ksh(o.total)}</span></div>`:`<div><span>Paid · ${o.method}</span><span>${ksh(o.tendered||o.total-(o.dep||0))}</span></div>`)}${o.change?`<div><span>Change</span><span>${ksh(o.change)}</span></div>`:''}${o.code?`<div><span>M-Pesa ref</span><span>${esc(o.code)}</span></div>`:''}</div>`+
     `${S.till?`<div class="hd" style="margin-top:10px">${esc(mpLine())}</div>`:''}<p style="text-align:center;margin:10px 0 0">${o.status=='Refunded'?'<b style="color:#b3261e">Refunded</b>':esc(S.footer)}</p>${S.privRc?'<p class="hd" style="margin-top:6px;font-size:11px">Your details are used only for receipts and credit. Ask us to delete them.</p>':''}`;
   $('rcPhone').value=o.custPhone||'';$('rcName').value=o.customer||'';$('rcName').disabled=o.method=='Credit';updWa();
   $('rcM').classList.add('on');
@@ -1104,7 +1128,7 @@ function report(day,p=per,src=SRC()){const RG=rangeOf(day,p),inR=t=>t>=RG.a&&t<R
   const loss=Object.values(LS).filter(r=>r.lost||r.bought).sort((a,b)=>b.value-a.value||b.bought-a.bought);
   const days={},dd=k=>days[k]=days[k]||{n:0,amt:0,profit:0,exp:0};paid.forEach(o=>{const x=dd(dk(o.time));x.n++;x.amt+=o.total;o.items.forEach(l=>{const c=lineCost(l);if(c!=null)x.profit+=l.amt-c})});exps.forEach(e=>{dd(dk(e.time)).exp+=e.amount});
   const byBr={};paid.forEach(o=>{const b=o.br||'?',x=byBr[b]=byBr[b]||{n:0,net:0,cash:0,mp:0,credit:0,profit:0};if(!o.ret)x.n++;x.net+=o.total;x.cash+=o.method=='Cash'?o.total:o.method=='Split'?o.split.cash:0;x.mp+=o.method=='M-Pesa'?o.total:o.method=='Split'?o.split.mp:0;x.credit+=o.method=='Credit'?o.total:0;o.items.forEach(l=>{const c=lineCost(l);if(c!=null)x.profit+=l.amt-c})});
-  return {byBr,sps,supT,RG,exps,expT,expCash,sins,stockT,stockCash,days,wastes,wasteT,loss,netProfit:profit-expT-wasteT,costT,knownT,missingT,profit,all,paid,ref,gross:sum(paid,o=>o.sub),disc:sum(paid,o=>o.disc),tax:sum(paid,o=>o.tax),net:sum(paid,o=>o.total),cash:sum(paid,o=>o.method=='Cash'?o.total:o.method=='Split'?o.split.cash:0)+payCash-expCash-stockCash-supCash,mp:sum(paid,o=>o.method=='M-Pesa'?o.total:o.method=='Split'?o.split.mp:0)+payMp-expMp-stockMp-supMp,credit:sum(paid.filter(o=>o.method=='Credit'),o=>o.total),payCash,payMp,refAmt:sum(ref,o=>o.total),depT,whole:sum(paid.filter(o=>o.mode=='wholesale'),o=>o.total),wholeN:paid.filter(o=>o.mode=='wholesale').length,prods,staff,beefKg:kgCat('Beef'),chKg:kgCat('Chicken')};
+  return {byBr,sps,supT,RG,exps,expT,expCash,sins,stockT,stockCash,days,wastes,wasteT,loss,dfeeT:sum(paid,o=>o.dfee||0),dfeeN:paid.filter(o=>o.dfee).length,netProfit:profit-expT-wasteT+sum(paid,o=>o.dfee||0),costT,knownT,missingT,profit,all,paid,ref,gross:sum(paid,o=>o.sub),disc:sum(paid,o=>o.disc),tax:sum(paid,o=>o.tax),net:sum(paid,o=>o.total),cash:sum(paid,o=>o.method=='Cash'?o.total:o.method=='Split'?o.split.cash:0)+payCash-expCash-stockCash-supCash,mp:sum(paid,o=>o.method=='M-Pesa'?o.total:o.method=='Split'?o.split.mp:0)+payMp-expMp-stockMp-supMp,credit:sum(paid.filter(o=>o.method=='Credit'),o=>o.total),payCash,payMp,refAmt:sum(ref,o=>o.total),depT,whole:sum(paid.filter(o=>o.mode=='wholesale'),o=>o.total),wholeN:paid.filter(o=>o.mode=='wholesale').length,prods,staff,beefKg:kgCat('Beef'),chKg:kgCat('Chicken')};
 }
 function catGroups(R){
   return CATS.map(c=>{
@@ -1165,17 +1189,17 @@ function renderOrders(){
   const kpi=(l,v,sub,neg)=>`<section class="dc s3 kpi"><span>${l}</span><b${neg?' class="neg"':''}>${ksh(v)}</b><small>${sub}</small></section>`,nS=R.paid.filter(o=>!o.ret).length;
   const margin=R.knownT?Math.round(R.profit/Math.max(1,R.knownT)*100):null,star=R.missingT?' *':'',debt=R.payCash+R.payMp-R.depT;
   const head=(remote?esc(VIEW=='all'?'All branches':brName(VIEW))+', ':'')+(isToday?'today':per=='day'?R.RG.label:(per=='week'?'week of ':'')+R.RG.label);
-  $('ordWrap').innerHTML=`${remoteNote}<div class="dash">
+  $('ordWrap').innerHTML=`${remoteNote}<div class="dash">${dlHTML()}
   <section class="dc s4 hero"><span class="lab">Takings · ${head}</span><div class="big">${ksh(R.net)}</div>${deltaHTML(R)}${tgtHTML(R,R.net)}<dl><div><dt>Sales</dt><dd>${nS}</dd></div><div><dt>Average sale</dt><dd>${nS?ksh(R.net/nS):'—'}</dd></div><div><dt>Beef sold</dt><dd>${kg(R.beefKg)}</dd></div><div><dt>Chicken by weight</dt><dd>${kg(R.chKg)}</dd></div></dl></section>
   <section class="dc s8">${chartHTML(R)}</section>
   ${kpi('Cash in drawer',R.cash,'after cash paid out',R.cash<0)}${kpi('M-Pesa',R.mp,'after M-Pesa paid out',R.mp<0)}${kpi('Sold on credit (deni)',R.credit,debt?ksh(debt)+' deni paid back':'no deni paid back')}${kpi('Net profit'+star,R.netProfit,'after expenses'+(R.wasteT?' and waste':''),R.netProfit<0)}
   ${brTable}
   <section class="dc s4"><h3>How customers paid</h3>${barsHTML([{l:'Cash',v:pay.Cash},{l:'M-Pesa',v:pay.mp},{l:'Credit (deni)',v:pay.Credit}],'No sales yet.')}</section>
   <section class="dc s4"><h3>Meat sold</h3>${barsHTML(catGroups(R).map(g=>({l:g.c,s:gq(g),v:g.amt})),'No sales yet.')}</section>
-  <section class="dc s4"><h3>Profit</h3>${ledHTML([['Profit on meat'+(margin==null?'':' ('+margin+'%)')+star,R.profit],['Expenses',R.expT?-R.expT:0],['Meat lost (waste)',R.wasteT?-R.wasteT:0],['Net profit'+star,R.netProfit,'sum']])}</section>
+  <section class="dc s4"><h3>Profit</h3>${ledHTML([['Profit on meat'+(margin==null?'':' ('+margin+'%)')+star,R.profit],['Expenses',R.expT?-R.expT:0],['Meat lost (waste)',R.wasteT?-R.wasteT:0],...(R.dfeeT?[['Delivery fees',R.dfeeT]]:[]),['Net profit'+star,R.netProfit,'sum']])}</section>
   <section class="dc"><h3>Cashiers</h3>${cashHTML(R)}</section>
   <section class="dc s6"><h3>Suppliers</h3>${supHTML(R)}</section>
-  <section class="dc s6"><h3>Other money</h3>${ledHTML([['Retail sales',R.net-R.whole],['Wholesale sales ('+R.wholeN+')',R.whole],['Stock bought',R.stockT],['Paid to suppliers (deni)',R.supT],['Refunds ('+R.ref.length+')',R.refAmt]])}</section>
+  <section class="dc s6"><h3>Other money</h3>${ledHTML([...(R.dfeeT?[['Delivery fees ('+R.dfeeN+')',R.dfeeT]]:[]),['Retail sales',R.net-R.whole-R.dfeeT],['Wholesale sales ('+R.wholeN+')',R.whole],['Stock bought',R.stockT],['Paid to suppliers (deni)',R.supT],['Refunds ('+R.ref.length+')',R.refAmt]])}</section>
   ${busyHTML(R)}${advHTML(R)}
   <section class="dc s6"><h3>Sales by product</h3>${groupTable(R)}${R.missingT?`<p class="note">* ${ksh(R.missingT)} of sales have no buying price yet, so their profit is not counted. Add buying prices on the Products tab.</p>`:''}</section>
   <section class="dc s6">${per=='day'?`<h3>Receipts</h3>${R.all.length?`<div class="scroll"><table><thead><tr><th>#</th><th>Time</th><th>Cashier</th><th>Paid by</th><th class="n">Total</th><th></th></tr></thead><tbody>
@@ -1188,7 +1212,7 @@ function zText(day){
   const R=report(day),w=34,row=(a,b)=>a+' '.repeat(Math.max(1,w-a.length-b.length))+b,cl=per=='day'?S.closes[day]:null;
   const brLbl=VIEW=='local'?(S.name||''):VIEW=='all'?'SILVER MEATS — ALL BRANCHES':((BRANCHES.find(x=>x.id==VIEW)||{}).name||'');
   return [brLbl.toUpperCase(),...(VIEW=='all'?BRANCHES.map(b=>{const x=R.byBr[b.id]||{n:0,net:0};return row(b.name+' ('+x.n+')',ksh(x.net))}).concat(['-'.repeat(w)]):[]),(per=='day'?'END OF DAY REPORT':per=='week'?'WEEKLY REPORT':'MONTHLY REPORT'),R.RG.label,'='.repeat(w),
-    row('Sales',String(R.paid.length)),row('Gross sales',ksh(R.gross)),...(R.disc?[row('Discounts','-'+ksh(R.disc))]:[]),...(R.tax?[row('VAT',ksh(R.tax))]:[]),row('NET TAKINGS',ksh(R.net)),row('Buying cost',ksh(R.costT)),row('PROFIT ON MEAT',ksh(R.profit)),row('Expenses','-'+ksh(R.expT)),row('NET PROFIT',ksh(R.netProfit)),...(R.stockT?[row('Stock bought',ksh(R.stockT))]:[]),...(R.supT?[row('Paid to suppliers',ksh(R.supT))]:[]),...(R.missingT?['(* '+ksh(R.missingT)+' sold without buying price)']:[]),
+    row('Sales',String(R.paid.length)),row('Gross sales',ksh(R.gross)),...(R.disc?[row('Discounts','-'+ksh(R.disc))]:[]),...(R.tax?[row('VAT',ksh(R.tax))]:[]),row('NET TAKINGS',ksh(R.net)),row('Buying cost',ksh(R.costT)),row('PROFIT ON MEAT',ksh(R.profit)),row('Expenses','-'+ksh(R.expT)),...(R.dfeeT?[row('Delivery fees',ksh(R.dfeeT))]:[]),row('NET PROFIT',ksh(R.netProfit)),...(R.stockT?[row('Stock bought',ksh(R.stockT))]:[]),...(R.supT?[row('Paid to suppliers',ksh(R.supT))]:[]),...(R.missingT?['(* '+ksh(R.missingT)+' sold without buying price)']:[]),
     ...(R.ref.length?[row('Refunds ('+R.ref.length+')',ksh(R.refAmt))]:[]),'-'.repeat(w),row('Retail',ksh(R.net-R.whole)),row('Wholesale ('+R.wholeN+')',ksh(R.whole)),'-'.repeat(w),row('Cash in drawer',ksh(R.cash)),...(cl&&cl.counted!=null?[row('Change money',ksh(cl.float||0)),row('Cash counted',ksh(cl.counted)),row(cl.diff<0?'SHORT':cl.diff>0?'OVER':'CASH CORRECT',ksh(Math.abs(cl.diff)))]:[]),row('M-Pesa',ksh(R.mp)),...(cl&&cl.left?['-'.repeat(w),'PARTS LEFT AT CLOSING',...Object.entries(cl.left).map(([n,q])=>row('  '+n,kg(q)))]:[]),...(R.credit?[row('Sold on credit',ksh(R.credit))]:[]),...(R.payCash+R.payMp-R.depT?[row('Debt paid (in above)',ksh(R.payCash+R.payMp-R.depT))]:[]),...(R.depT?[row('Order deposits (in above)',ksh(R.depT))]:[]),'-'.repeat(w),'SALES BY PRODUCT',
     ...catGroups(R).filter(g=>g.amt>0).flatMap(g=>['',row(g.c.toUpperCase()+' '+gq(g),ksh(g.amt)),...g.rows.filter(r=>r.qty>0).map(r=>row('  '+r.n.slice(0,16)+' '+(r.unit=='kg'?kg(r.qty):r.qty+'pc'),ksh(r.amt)))]),
     ...(R.exps.length?['-'.repeat(w),'EXPENSES',...R.exps.map(e=>row((e.cat+(e.note?' '+e.note:'')).slice(0,22),ksh(e.amount)))]:[]),
@@ -1228,7 +1252,7 @@ function excelSpec(){const R=report(selDay),src=SRC(),RG=R.RG,inR=t=>t>=RG.a&&t<
   const sumB=[
     {title:'Sales',head:['Item','Amount'],fmt:['text','money'],rows:[['Number of sales',{v:R.paid.length,f:'int'}],['Gross sales',R.gross],['Discounts',-R.disc],['VAT',R.tax],['Retail sales',R.net-R.whole],['Wholesale sales ('+R.wholeN+')',R.whole],['Refunds',R.refAmt]],total:['NET TAKINGS',R.net]},
     {title:'Money received',head:['Item','Amount'],fmt:['text','money'],rows:[['Cash in drawer',R.cash],...(per=='day'&&VIEW=='local'&&S.closes[selDay]&&S.closes[selDay].counted!=null?(c=>[['Cash counted at closing',c.counted],['Short (-) or over (+)',c.diff]])(S.closes[selDay]):[]),['M-Pesa',R.mp],['Sold on credit (deni)',R.credit],['Debt payments received',R.payCash+R.payMp-R.depT],...(R.depT?[['Deposits for customer orders (net)',R.depT]]:[])]},
-    {title:'Profit',head:['Item','Amount'],fmt:['text','money'],rows:[['Buying cost of meat sold',R.costT],['Profit on meat',R.profit],['Expenses',-R.expT],['Meat lost (waste)',-R.wasteT]],total:['NET PROFIT',R.netProfit],note:R.missingT?'Sales worth KSh '+Math.round(R.missingT).toLocaleString('en-KE')+' have no buying price, so their profit is not counted.':''},
+    {title:'Profit',head:['Item','Amount'],fmt:['text','money'],rows:[['Buying cost of meat sold',R.costT],['Profit on meat',R.profit],['Expenses',-R.expT],['Meat lost (waste)',-R.wasteT],...(R.dfeeT?[['Delivery fees',R.dfeeT]]:[])],total:['NET PROFIT',R.netProfit],note:R.missingT?'Sales worth KSh '+Math.round(R.missingT).toLocaleString('en-KE')+' have no buying price, so their profit is not counted.':''},
     {title:'Stock and suppliers',head:['Item','Amount'],fmt:['text','money'],rows:[['Stock bought',R.stockT],['Paid to suppliers (deni)',R.supT]]}];
   if(VIEW=='all')sumB.push({title:'Branches',head:['Branch','Sales','KSh','Cash','M-Pesa','Credit','Profit'],fmt:['text','int','money','money','money','money','money'],rows:BRANCHES.map(b=>{const x=R.byBr[b.id]||{n:0,net:0,cash:0,mp:0,credit:0,profit:0};return [b.name+' – '+b.short,x.n,x.net,x.cash,x.mp,x.credit,x.profit]})});
   sumB.push({title:'Customers',head:['Customer','What they took','Total','Paid now','On credit','Credit owed now'],fmt:['text','wrap','money','money','money','money'],
@@ -1334,7 +1358,11 @@ $('zClose').onclick=()=>{if($('zCash').value==='')ask('Close without counting th
 $('day').onchange=e=>{if(e.target.value){selDay=e.target.value;renderOrders()}};
 $('dayToday').onclick=()=>{selDay=dk(Date.now());renderOrders()};
 $('ordWrap').onclick=e=>{
-  const d0=e.target.dataset;if(d0.goday){selDay=d0.goday;per='day';renderOrders();return}
+  const d0=e.target.dataset;
+  if(d0.dlpay){const o=S.orders.find(x=>x.no==d0.dlpay&&x.status=='Pending');if(!o)return;const m=d0.m;ask('Paid by '+m+'?',`Receipt #${o.no}: ${ksh(o.total)} from ${o.customer||'the customer'}${o.dl&&o.dl.place?' ('+o.dl.place+')':''}.`,'Yes, paid',()=>{o.status='Paid';o.method=m;o.time=Date.now();if(m=='Cash')o.tendered=o.total;if(o.dl&&!o.dl.done)o.dl.done=Date.now();logA('Delivery paid','#'+o.no+' '+ksh(o.total)+' '+m);save();renderOrders();toast('Paid: '+ksh(o.total)+' by '+m)});return}
+  if(d0.dldone){const o=S.orders.find(x=>x.no==d0.dldone);if(o&&o.dl){o.dl.done=Date.now();logA('Delivered','#'+o.no+' '+(o.dl.place||''));save();renderOrders();toast('Marked as delivered')}return}
+  if(d0.dlno){const o=S.orders.find(x=>x.no==d0.dlno&&x.status=='Pending');if(!o)return;ask('Cancel this delivery?',`Receipt #${o.no}: the customer did not take the meat. It goes back into stock.`,'Cancel delivery',()=>{o.status='Refunded';o.refundedBy=S.cashier;moveStock(o,1);logA('Delivery cancelled','#'+o.no+' '+ksh(o.total));save();renderOrders();toast('Delivery cancelled')});return}
+  if(d0.goday){selDay=d0.goday;per='day';renderOrders();return}
   if(d0.exdel){const x=S.expenses.find(y=>y.id==d0.exdel);if(x)ask('Delete this expense?',x.cat+' '+ksh(x.amount),'Delete',()=>{S.expenses=S.expenses.filter(y=>y!==x);syncDelete('expenses',x);logA('Expense deleted',x.cat+' '+ksh(x.amount));save();renderOrders()});return}
   if(d0.vw){VIEW=d0.vw;renderOrders();return}if(e.target.id=='rfRemote'){REMOTE.key='';renderOrders();return}
   const d=e.target.dataset,o=VIEW!='local'?(SRC().orders||[]).find(x=>d.vid&&x.id==d.vid):S.orders.find(x=>x.no==(d.view||d.refund));if(!o)return;
@@ -1828,8 +1856,9 @@ function alertItems(){
   const od=(S.customers||[]).filter(c=>overdue(c.id)).map(c=>({t:'od',c}));
   const unpaid=supList().filter(r=>r.owed>0).map(r=>({t:'sup',x:{name:r.name||'Unnamed supplier',supplier:'',time:r.lastIn,total:r.owed}}));
   const bk=boss()&&S.orders.length&&Date.now()-(S.bkAt||0)>7*864e5?[{t:'bk'}]:[];
+  const dlv=S.orders.filter(o=>o.status=='Pending'&&o.dl).map(o=>({t:'dlv',o}));
   const ord=(S.bookings||[]).filter(b=>b.status=='open'&&b.due<=dk(Date.now()+864e5)).sort((a,b)=>a.due<b.due?-1:1).map(b=>({t:'ord',b}));
-  return {low,od,unpaid,bk,ord,n:low.length+od.length+unpaid.length+bk.length+ord.length};
+  return {low,od,unpaid,bk,ord,dlv,n:low.length+od.length+unpaid.length+bk.length+ord.length+dlv.length};
 }
 function renderAlertBadge(){const A=alertItems();$('alertN').textContent=A.n;$('alertN').style.display=A.n?'':'none'}
 function openAlerts(){const A=alertItems(),h=new Date().getHours();
@@ -1838,6 +1867,7 @@ function openAlerts(){const A=alertItems(),h=new Date().getHours();
   const sec=(title,rows)=>rows.length?`<h4 style="margin:12px 0 6px">${title}</h4><div style="display:grid;gap:6px">${rows.join('')}</div>`:'';
   const row=(a,b,red)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:${red?'var(--warn,#fdecee)':'var(--soft)'}${red?';color:var(--warnInk,#8e0b20)':''}"><span>${a}</span><b style="white-space:nowrap">${b}</b></div>`;
   $('alBody').innerHTML=A.n?
+    sec('🛵 Deliveries not paid yet',A.dlv.map(({o})=>row('#'+o.no+' '+esc(o.customer||'')+(o.dl.place?' → '+esc(o.dl.place):''),ksh(o.total),o.time<new Date(new Date().toDateString()).getTime())))+
     sec('📦 Customer orders to get ready',A.ord.map(({b})=>row('<b>'+esc(b.name)+'</b>: '+esc(bkTxt(b)),bkDay(b)+(b.at?' '+esc(b.at):''),b.due<dk(Date.now()))))+
     sec('⚠️ Low stock — order more',A.low.map(({p})=>row(esc(p.name),p.stock<=0?'OUT':(p.unit=='kg'?kg(p.stock):p.stock+' pc')+' left',p.stock<=0)))+
     sec('💰 Customers overdue (no payment 7+ days)',A.od.map(({c})=>row(esc(c.name)+(c.phone?' · '+esc(c.phone):''),ksh(balance(c.id)),true)))+
@@ -1847,6 +1877,7 @@ function openAlerts(){const A=alertItems(),h=new Date().getHours();
   {const t=alertText();$('alMgr').href=waTo(S.mgrWa,t);$('alMgr').style.display=S.mgrWa?'':'none';$('alOwn').href=waTo(S.ownPhone,t);$('alOwn').style.display=S.ownPhone?'':'none'}
   $('alM').classList.add('on')}
 function alertText(){const A=alertItems(),L=[(S.name||'').toUpperCase()+' — ALERTS '+new Date().toLocaleDateString('en-KE',{day:'numeric',month:'short'})];
+  if(A.dlv.length)L.push('','DELIVERIES NOT PAID YET:',...A.dlv.map(({o})=>'- #'+o.no+' '+(o.customer||'')+(o.dl.place?' → '+o.dl.place:'')+': '+ksh(o.total)));
   if(A.ord.length)L.push('','CUSTOMER ORDERS:',...A.ord.map(({b})=>'- '+bkDay(b)+': '+b.name+' – '+bkTxt(b)));
   if(A.low.length)L.push('','LOW STOCK:',...A.low.map(({p})=>'- '+p.name+': '+(p.stock<=0?'OUT':(p.unit=='kg'?kg(p.stock):p.stock+' pc')+' left')));
   if(A.od.length)L.push('','OVERDUE CUSTOMERS:',...A.od.map(({c})=>'- '+c.name+': '+ksh(balance(c.id))));
