@@ -259,6 +259,40 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
 .setg{grid-template-columns:minmax(0,1fr);gap:14px}#setNav{position:static;display:flex;flex-wrap:wrap;gap:6px}#setNav button{background:var(--card);border:1px solid var(--line);padding:8px 13px;min-height:42px;font-size:14px}#setNav button[aria-current=true]{background:var(--ink);color:var(--bg);box-shadow:none}#set .card{padding:18px 16px}
 .ct,.ct tbody,.ct td{display:block}.ct thead{display:none}.ct tr[data-c]{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:16px 0;border-bottom:1px solid var(--line)}.ct tr[data-c] td{border:0;padding:0;text-align:left}.ct td:first-child,.ct .ca{grid-column:1/-1}.ct td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}.ct .ca{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:4px}.ct .ca .btn{min-height:44px}.ct .ca .link{min-height:40px;padding:8px 4px}.ct [data-cdel]{margin-left:auto}}
 @media(max-width:600px){#set .form{grid-template-columns:minmax(0,1fr)}.box{padding:18px}.mode{display:flex}.mode .chip{flex:1}}
+/* ---- Products page polish ---- */
+#menu .ph{gap:12px 16px;margin-bottom:18px;align-items:center}
+#menu .ph .dact{gap:6px;justify-content:flex-end}
+#menu .ph .dact .btn{flex:0 0 auto;min-height:40px!important;padding:7px 14px;font-size:14.5px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+#menu .ph .dact .btn:hover{border-color:var(--mute)}
+#menu .ph .dact .btn.pay{background:#c8102e;border-color:#c8102e;color:#fff;margin-left:4px}
+#menu .ph .dact .btn.pay:hover{background:#a90d26}
+#pbBar{gap:4px!important;padding:4px;border:1px solid var(--line);border-radius:12px;width:max-content;max-width:100%;flex-wrap:wrap;background:var(--card)}
+#pbBar .chip{min-height:34px;padding:5px 12px;font-size:14px;border-radius:8px;min-width:0;flex:0 0 auto}
+#pbBar>.note{margin:0 4px 0 8px!important}
+#menu .pt td{padding-top:9px;padding-bottom:9px}
+#menu .pt tbody tr[data-id]:hover{background:color-mix(in srgb,var(--soft) 70%,transparent)}
+#menu .pt td input[data-f]{height:38px;min-height:38px;padding:4px 10px;font-size:16px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+#menu .pt td input[data-f]:hover{border-color:var(--mute)}
+#menu .pt td input[data-f]:focus{border-color:var(--c1);background:var(--card);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--c1) 18%,transparent)}
+#menu .pt td input[data-f=name]{background:transparent;font-size:16.5px;padding-left:6px}
+#menu .pt td input[data-f=name]{border-color:transparent}
+#menu .pt td input[data-f=name]:hover{background:var(--bg);border-color:var(--line)}
+#menu .pc{gap:12px}
+#menu .pc .two2{margin-top:2px}
+#menu .pc .two2 select{min-height:26px;padding:0 4px;font-size:12.5px}
+#menu .ph1{width:58px;height:44px;font-size:11.5px;border-width:1px;line-height:1.15;padding:2px}
+#menu .pg b{font-size:15px}
+#menu .ps{font-size:11.5px;font-weight:600}
+#menu .pa .link{font-size:13px}
+@media (max-width:700px){
+#menu .ph .dact{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#menu .ph .dact .btn{width:100%;margin:0;padding:7px 8px}
+#menu .ph .dact .btn.pay{grid-column:1/-1;order:-1;margin:0}
+#pbBar{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#pbBar::-webkit-scrollbar{display:none}
+#pbBar>.note{display:none}
+#pbBar .chip{flex-shrink:0}
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
