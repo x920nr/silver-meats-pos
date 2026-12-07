@@ -341,6 +341,35 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
 .tk-b{min-height:38px!important;padding:5px 12px;font-size:14px;flex:0 0 auto}
 .tk-b.pay2{background:#c8102e;color:#fff;border-color:#c8102e;flex:1 1 auto}
 @keyframes tkPulse{50%{box-shadow:0 0 0 4px rgb(200 16 46/.35)}}
+/* ---- Ready screen, shopping list, deni limit ---- */
+#tkScr{position:fixed;inset:0;z-index:60;background:#0b0b0b;color:#fff;display:flex;flex-direction:column;padding:18px 24px}
+#tkScr[hidden]{display:none}
+body.scr-on{overflow:hidden}
+.scr-top{display:flex;align-items:center;gap:16px;border-bottom:3px solid #c8102e;padding-bottom:10px}
+.scr-top b{font-size:clamp(22px,3.4vw,40px);letter-spacing:.04em;text-transform:uppercase;flex:1}
+.scr-top span{font-size:clamp(18px,2.4vw,30px);font-variant-numeric:tabular-nums;color:#bbb}
+#scrX{background:none;border:1px solid #444;color:#888;border-radius:8px;width:40px;height:40px;font-size:18px}
+.scr-cols{flex:1;display:grid;grid-template-columns:1fr 1.4fr;gap:22px;padding-top:18px;min-height:0}
+.scr-cols section{border-radius:18px;padding:16px 20px;overflow:hidden}
+.scr-prep{background:#1d1d1d}.scr-ready{background:#0f5a31}
+.scr-cols h2{margin:0 0 14px;font-size:clamp(20px,2.8vw,36px)}
+.scr-prep h2{color:#f5c542}
+#scrPrep,#scrReady{display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start}
+.scr-n{background:rgb(255 255 255/.1);border-radius:14px;padding:8px 16px;display:flex;flex-direction:column;align-items:center;min-width:5.5em}
+.scr-n b{font-size:clamp(34px,5vw,72px);line-height:1.1}
+.scr-n span{font-size:clamp(14px,1.6vw,22px);opacity:.85;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scr-ready .scr-n{background:#fff;color:#0f5a31}
+.scr-ready .scr-n b{font-size:clamp(44px,7vw,104px)}
+.scr-none{font-size:40px;color:#666;margin:0}
+.scr-foot{text-align:center;color:#aaa;font-size:clamp(14px,1.8vw,22px);margin:12px 0 0}
+#tkScr.flash .scr-ready{animation:scrFl .6s ease-in-out 6}
+@keyframes scrFl{50%{background:#1fa35a}}
+@media (max-width:700px){.scr-cols{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
+.sh-t{width:100%;border-collapse:collapse}
+.sh-t th,.sh-t td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.sh-t .n{text-align:right;white-space:nowrap}
+.sh-t input{width:5.5em;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px;text-align:right}
+#shWa.off{opacity:.5}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
@@ -474,7 +503,7 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
         <b>Tablet orders</b>
         <p class="note" style="margin:2px 0 8px">A tablet takes the order and sends it to the counter. The counter gets ready the meat, presses <b>Ready</b>, then charges. Both devices must be signed in to sync and set to the same branch.</p>
         <label class="note" for="sTkRole">This device is</label>
-        <select id="sTkRole"><option value="">Not used</option><option value="tab">📲 The order tablet (sends orders)</option><option value="ctr">🧾 The counter (gets tablet orders)</option></select>
+        <select id="sTkRole"><option value="">Not used</option><option value="tab">📲 The order tablet (sends orders)</option><option value="ctr">🧾 The counter (gets tablet orders)</option><option value="scr">📺 Ready screen for customers (shows order numbers)</option></select>
       </div>
     </div>
     <div class="card">
@@ -657,6 +686,7 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
     <a class="btn" id="zMail">Send by email</a>
     <a class="btn" id="zOwn" target="_blank" rel="noopener">WhatsApp to Owner</a>
     <a class="btn" id="zMgr" target="_blank" rel="noopener">WhatsApp to Manager</a>
+    <button class="btn" id="zShop" type="button">🛒 Shopping list for tomorrow</button>
     <button class="btn" id="zBack">Back</button>
     <button class="btn pay sm" id="zClose">Close the day</button>
   </div>
@@ -824,6 +854,23 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
   <div class="act" style="padding:0;border:0;background:none"><button class="btn" id="rtNo" type="button">Cancel</button><button class="btn" id="rtAll" type="button">Return everything</button><button class="btn pay sm" id="rtGo" type="button" style="grid-column:1/-1">Return selected</button></div>
 </div></div>
 
+<div id="tkScr" hidden><div class="scr-top"><b id="scrName"></b><span id="scrTime"></span><button type="button" id="scrX" title="Close the screen">✕</button></div><div class="scr-cols"><section class="scr-prep"><h2>Getting ready</h2><div id="scrPrep"></div></section><section class="scr-ready"><h2>✅ Ready – please come</h2><div id="scrReady"></div></section></div><p class="scr-foot" id="scrFoot"></p></div>
+<div class="modal" id="limM" role="dialog" aria-modal="true" aria-labelledby="limT"><div class="box">
+  <h3 id="limT">Deni limit</h3>
+  <p class="note" id="limP" style="margin:0 0 10px"></p>
+  <label for="limIn" class="note">Most this customer can owe (KSh)</label>
+  <input id="limIn" class="big-in" type="number" min="0" step="500" inputmode="numeric" placeholder="e.g. 5000 (empty = no limit)" style="font-size:18px">
+  <div class="row" style="gap:6px;margin-top:8px"><button class="chip" type="button" data-lim="1000">1,000</button><button class="chip" type="button" data-lim="2000">2,000</button><button class="chip" type="button" data-lim="5000">5,000</button><button class="chip" type="button" data-lim="10000">10,000</button><button class="chip" type="button" data-lim="20000">20,000</button></div>
+  <div class="act" style="padding:14px 0 0;border:0;background:none"><button class="btn" id="limNo" type="button">Cancel</button><button class="btn pay sm" id="limGo" type="button">Save limit</button></div>
+</div></div>
+<div class="modal" id="shM" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="box wide">
+  <h3 id="shT">🛒 Shopping list for tomorrow</h3>
+  <p class="note" style="margin:0 0 8px">Worked out from what you used in the last 7 days and what is in stock now. Change any number before you send it.</p>
+  <div class="row" role="group" aria-label="Buy for how many days" style="gap:6px;margin-bottom:10px"><span class="note" style="align-self:center">Buy for</span><button class="chip" type="button" data-shd="1">1 day</button><button class="chip" type="button" data-shd="2">2 days</button><button class="chip" type="button" data-shd="3">3 days</button></div>
+  <div class="scroll"><table class="sh-t"><thead><tr><th>Product</th><th class="n">Used a day</th><th class="n">In stock</th><th class="n">Buy</th></tr></thead><tbody id="shRows"></tbody></table></div>
+  <p class="note" id="shNote"></p>
+  <div class="act" style="padding:0;border:0;background:none"><button class="btn" id="shCopy" type="button">Copy list</button><a class="btn pay sm" id="shWa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn" id="shBack" type="button">Back</button></div>
+</div></div>
 <div class="modal" id="tkM" role="dialog" aria-modal="true" aria-labelledby="tkT"><div class="box">
   <h3 id="tkT">Send to counter</h3>
   <p class="note" id="tkP" style="margin:0 0 10px"></p>
@@ -1155,7 +1202,7 @@ $('rwBox').onclick=e=>{if(e.target.id!='rwGo')return;rwPrev=S.disc||0;rwOn=true;
 ['custName','crName'].forEach(i=>$(i).addEventListener('input',updRw));$('crCust').addEventListener('change',updRw);
 const moveStock=(o,sign)=>o.items.forEach(l=>{const p=prod(l.id);if(p&&tracked(p))p.stock=r3(p.stock+sign*l.qty)});
 $('payDone').onclick=()=>{
-  const T=sums(S.cart,S.disc,S.tax);let cr=null;if(method=='Credit'){cr=crCustomer();if(!cr)return}
+  const T=sums(S.cart,S.disc,S.tax);let cr=null;if(method=='Credit'){if(!limCheck($('crCust').value,T.total+dlFee()-bkDep(),()=>$('payDone').click()))return;cr=crCustomer();if(!cr)return}
   const o={no:S.next++,time:Date.now(),items:S.cart.map(l=>({...l})),sub:T.sub,disc:T.d,discPct:S.disc,tax:T.t,taxPct:S.tax,total:T.total,method,status:'Paid',cashier:S.cashier,mode:S.mode,br:S.branch||''};o.id=(S.branch||'x')+'-'+o.no+'-'+o.time;
   if(method!='Credit'){const c=$('custName').value.trim(),ph=$('custPh').value.trim();if(c)o.customer=c;if(ph)o.custPhone=ph}
   const bk=bkCur(),dep=bkDep(),fee=dlFee(),later=dlLater();if(bk){o.bk=bk.id;if(dep)o.dep=dep}
@@ -1460,6 +1507,33 @@ $('xlsBtn').onclick=async()=>{const b=$('xlsBtn');b.disabled=true;const old=b.te
   finally{b.disabled=false;b.textContent=old}};
 
 $('closeDay').onclick=openZ;
+/* ---------- shopping list for tomorrow ---------- */
+let shDays=1;
+function shData(){const own=r=>!r.br||!S.branch||r.br===S.branch,now=Date.now(),t7=now-7*864e5,t30=now-30*864e5,same=(r,p)=>r.prodId==p.id||r.name==p.name;
+  const ins=S.stockIns.filter(x=>own(x)&&x.time>=t30),first=Math.min(...S.orders.filter(own).map(o=>o.time),now),days=Math.max(1,Math.min(7,(now-Math.max(first,t7))/864e5));
+  return S.products.filter(p=>ins.some(x=>same(x,p))).map(p=>{let used=0;
+    S.orders.forEach(o=>{if(!own(o)||o.time<t7||o.status=='Refunded')return;o.items.forEach(l=>{if(l.id==p.id||l.name==p.name)used+=+l.qty||0})});
+    (S.cuts||[]).forEach(c=>{if(own(c)&&c.time>=t7&&same(c,p))used+=+c.qty||0});
+    (S.wastes||[]).forEach(w=>{if(own(w)&&w.time>=t7&&same(w,p))used+=+w.qty||0});
+    const last=ins.filter(x=>same(x,p)).sort((a,b)=>b.time-a.time)[0],day=Math.max(0,used)/days,stock=tracked(p)?Math.max(0,+p.stock||0):null;
+    const need=Math.max(0,day*shDays*1.1-(stock||0)),buy=p.unit=='kg'?Math.ceil(need):Math.ceil(need-1e-9);
+    return {p,day,stock,buy,sup:(last&&last.supplier)||''}}).sort((a,b)=>b.buy-a.buy||a.p.name.localeCompare(b.p.name))}
+const shQ=(v,u)=>u=='kg'?kg(r3(v)):(Math.round(v*10)/10)+' pc';
+function renderShop(){const D=shData();document.querySelectorAll('#shM [data-shd]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.shd==shDays));
+  $('shRows').innerHTML=D.length?D.map((r,i)=>`<tr><td><b>${esc(r.p.name)}</b>${r.sup?`<small class="note" style="display:block">${esc(r.sup)}</small>`:''}</td><td class="n">${shQ(r.day,r.p.unit)}</td><td class="n">${r.stock==null?'<span class="note">not counted</span>':shQ(r.stock,r.p.unit)}</td><td class="n"><input type="number" min="0" step="${r.p.unit=='kg'?1:1}" inputmode="decimal" data-sh="${i}" value="${r.buy}" aria-label="Buy ${esc(r.p.name)}"> ${r.p.unit=='kg'?'kg':'pc'}</td></tr>`).join(''):'<tr><td colspan="4" class="note">No stock-in in the last 30 days. Record what you buy with Products → + Stock in from supplier, then the till can make the list.</td></tr>';
+  $('shNote').textContent=D.length?'Includes 10% extra so you do not run out. Products you do not buy from a supplier are not listed.':'';shText.D=D;shUpd()}
+function shText(){const D=shText.D||[],rows=[...document.querySelectorAll('#shRows [data-sh]')].map(i=>({r:D[+i.dataset.sh],q:parseFloat(i.value)||0})).filter(x=>x.q>0);
+  if(!rows.length)return '';const by={};rows.forEach(x=>{(by[x.r.sup||'Supplier']=by[x.r.sup||'Supplier']||[]).push(x)});
+  const d=new Date(Date.now()+864e5).toLocaleDateString('en-KE',{weekday:'long',day:'numeric',month:'short'});
+  return [(S.name||'').toUpperCase(),'Order for '+d+(shDays>1?' ('+shDays+' days)':''),'',...Object.entries(by).flatMap(([s,l])=>[(Object.keys(by).length>1?'*'+s+'*':''),...l.map(x=>'• '+x.r.p.name+': '+(x.r.p.unit=='kg'?x.q+' kg':x.q+' pc')),'']).filter((x,i,a)=>x!==''||a[i-1]!==''),'Asante!'].join('\n').replace(/\n\n\n+/g,'\n\n')}
+function shUpd(){const t=shText();$('shWa').href=t?wa(t):'#';$('shWa').classList.toggle('off',!t)}
+$('zShop').onclick=()=>{shDays=new Date().getDay()==6?2:1;renderShop();$('shM').classList.add('on')};
+$('shBack').onclick=()=>$('shM').classList.remove('on');
+$('shM').addEventListener('click',e=>{const d=e.target.dataset.shd;if(d){shDays=+d;renderShop()}});
+$('shRows').oninput=shUpd;
+$('shCopy').onclick=()=>{const t=shText();if(!t){toast('Nothing to buy on the list');return}copy(t);logA('Shopping list',t.split('\n').filter(l=>l.startsWith('•')).length+' items')};
+$('shWa').onclick=e=>{if(!shText()){e.preventDefault();toast('Nothing to buy on the list')}else logA('Shopping list sent','WhatsApp')};
+
 $('zBack').onclick=()=>$('zM').classList.remove('on');
 $('zCopy').onclick=()=>copy(zText(selDay),'Report copied');
 function zExpected(){return Math.round((parseFloat($('zFloat').value)||0)+report(selDay,'day',SRC()).cash)}
@@ -1509,7 +1583,7 @@ function renderCrSelect(){
   $('crCust').innerHTML='<option value="">— choose customer —</option>'+S.customers.map(c=>`<option value="${c.id}">${esc(c.name)} (owes ${ksh(balance(c.id))})</option>`).join('')+'<option value="new">+ New customer</option>';
   $('crName').value='';$('crPhone').value='';$('crNew').style.display='none';$('crInfo').textContent='';
 }
-$('crCust').onchange=()=>{const v=$('crCust').value;$('crNew').style.display=v=='new'?'':'none';const T=sums(S.cart,S.disc,S.tax);$('crInfo').textContent=v&&v!='new'?`New balance will be ${ksh(balance(v)+T.total)}`:'';updChange()};
+$('crCust').onchange=()=>{const v=$('crCust').value;$('crNew').style.display=v=='new'?'':'none';const T=sums(S.cart,S.disc,S.tax);$('crInfo').textContent=v&&v!='new'?`New balance will be ${ksh(balance(v)+T.total)}`+((c=>c&&c.limit?` · limit ${ksh(c.limit)}`+(balance(v)+T.total>c.limit?' ⚠️ OVER THE LIMIT':''):'')(custById(v))):'';updChange()};
 $('crName').oninput=updChange;
 function crCustomer(){const v=$('crCust').value;if(v=='new'){const n=$('crName').value.trim();if(!n)return null;const c={id:'c'+Date.now(),name:n,phone:$('crPhone').value.trim(),created:Date.now()};S.customers.push(c);return c}return v?custById(v):null}
 function stmtText(c){
@@ -1527,12 +1601,21 @@ function renderCust(){renderBk();renderRw();const B=new Map(S.customers.map(c=>[
   $('cFil').innerHTML=[['','All'],['owe','Owe money'],['od','Overdue'],['ok','Paid up']].map(([f,l])=>`<button type="button" class="chip" data-cf="${f}" aria-pressed="${CF.f==f}">${l}</button>`).join('');
   const qd=CF.q.replace(/\D/g,''),list=S.customers.filter(c=>(!CF.q||c.name.toLowerCase().includes(CF.q)||(qd&&(c.phone||'').replace(/\D/g,'').includes(qd)))&&(!CF.f||(CF.f=='owe'?owes(c):CF.f=='od'?overdue(c.id):!owes(c)))).sort((a,b)=>B.get(b.id)-B.get(a.id));
   $('custRows').innerHTML=list.length?list.map(c=>{const b=B.get(c.id),lp=lastPay(c.id),o=overdue(c.id),ini=c.name.trim().split(/\s+/).map(x=>[...x][0]).slice(0,2).join('').toUpperCase();
-    return `<tr data-c="${c.id}"><td><div class="cn"><i aria-hidden="true">${esc(ini)}</i><div><b>${esc(c.name)}</b><small>${esc(c.phone||'No phone')}</small></div></div></td><td data-l="Status"><span class="st8 ${o?'od':b>0?'':'ok'}">${o?'Overdue':b>0?'Owes':b<0?'Paid extra':'Paid up'}</span></td><td data-l="Oldest unpaid">${old[c.id]?d(old[c.id]):'—'}</td><td data-l="Last payment">${lp?d(lp):'None yet'}</td><td class="n own" data-l="Owes">${ksh(b)}</td><td class="ca"><button class="btn" data-pay="${c.id}">Receive payment</button> <button class="link" data-stmt="${c.id}">Statement</button>${c.phone&&b>0?`<a class="link" target="_blank" rel="noopener" href="${waTo(c.phone,remindText(c))}">Remind</a>`:''}<button class="link" data-cdel="${c.id}">Delete</button></td></tr>`}).join(''):`<tr><td colspan="6" class="note">${S.customers.length?'No customer matches.':'No customers yet. Tap <b>+ Add customer</b>, or choose Credit when you charge a sale.'}</td></tr>`;
+    return `<tr data-c="${c.id}"><td><div class="cn"><i aria-hidden="true">${esc(ini)}</i><div><b>${esc(c.name)}</b><small>${esc(c.phone||'No phone')}</small></div></div></td><td data-l="Status"><span class="st8 ${o?'od':b>0?'':'ok'}">${o?'Overdue':b>0?'Owes':b<0?'Paid extra':'Paid up'}</span></td><td data-l="Oldest unpaid">${old[c.id]?d(old[c.id]):'—'}</td><td data-l="Last payment">${lp?d(lp):'None yet'}</td><td class="n own" data-l="Owes">${ksh(b)}</td><td class="ca"><button class="btn" data-pay="${c.id}">Receive payment</button> <button class="link" data-stmt="${c.id}">Statement</button>${c.phone&&b>0?`<a class="link" target="_blank" rel="noopener" href="${waTo(c.phone,remindText(c))}">Remind</a>`:''}<button class="link" data-clim="${c.id}">${c.limit?'Limit '+ksh(c.limit):'Set limit'}</button><button class="link" data-cdel="${c.id}">Delete</button></td></tr>`}).join(''):`<tr><td colspan="6" class="note">${S.customers.length?'No customer matches.':'No customers yet. Tap <b>+ Add customer</b>, or choose Credit when you charge a sale.'}</td></tr>`;
 }
 $('cq').oninput=e=>{CF.q=e.target.value.trim().toLowerCase();renderCust()};
 ['custKpi','cFil'].forEach(id=>$(id).onclick=e=>{const b=e.target.closest('[data-cf]');if(!b)return;const f=b.dataset.cf;CF.f=CF.f==f?'':f;if(!f){CF.q='';$('cq').value=''}renderCust();const x=$(id).querySelector(`[data-cf="${f}"]`);if(x)x.focus({preventScroll:true})});
 $('openCust').onclick=()=>{const f=$('custForm');f.hidden=!f.hidden;$('openCust').setAttribute('aria-expanded',!f.hidden);if(!f.hidden)$('cName').focus()};
 $('custForm').onsubmit=e=>{e.preventDefault();const n=$('cName').value.trim();if(!n)return;S.customers.push({id:'c'+Date.now(),name:n,phone:$('cPhone').value.trim(),created:Date.now()});save();e.target.reset();CF.q=CF.f='';$('cq').value='';renderCust();toast(n+' added')};
+
+/* ---------- deni limit per customer ---------- */
+let limC=null,limPass='';
+function limCheck(id,add,again){const c=id&&id!='new'&&custById(id);if(!c||!c.limit)return true;const nb=balance(c.id)+add;if(nb<=c.limit||limPass==c.id){limPass='';return true}
+  if(!boss()){toast('⛔ '+c.name+' can owe at most '+ksh(c.limit)+'. Now owes '+ksh(balance(c.id))+'. Ask the Owner or Manager.');return false}
+  ask('Over the deni limit',c.name+' would owe '+ksh(nb)+'. The limit is '+ksh(c.limit)+'. Give this deni anyway?','Yes, give deni',()=>{limPass=c.id;logA('Deni limit passed',c.name+' to '+ksh(nb)+' (limit '+ksh(c.limit)+')');again()});return false}
+$('limNo').onclick=()=>$('limM').classList.remove('on');
+$('limM').addEventListener('click',e=>{const v=e.target.dataset.lim;if(v)$('limIn').value=v});
+$('limGo').onclick=()=>{const v=Math.round(parseFloat($('limIn').value)||0),c=limC;if(!c)return;if(v>0)c.limit=v;else delete c.limit;logA('Deni limit',c.name+': '+(v>0?ksh(v):'no limit'));save();$('limM').classList.remove('on');renderCust();toast(v>0?c.name+' can owe at most '+ksh(v):'No deni limit for '+c.name)};
 let piC=null,piMethod='Cash';
 function setPi(m){piMethod=m;$('piCash').setAttribute('aria-pressed',m=='Cash');$('piMp').setAttribute('aria-pressed',m=='M-Pesa');$('piCode').style.display=m=='M-Pesa'?'':'none'}
 function updPi(){const v=parseFloat($('piAmt').value)||0;$('piAfter').textContent=ksh(balance(piC.id)-v);$('piGo').disabled=!(v>0)}
@@ -1542,6 +1625,7 @@ $('custRows').onclick=e=>{
     $('piQuick').innerHTML=[...new Set([b,500,1000,2000,5000].filter(v=>v>0))].slice(0,5).map((v,i)=>`<button class="chip" data-a="${v}">${i==0&&v==b?'Full '+v.toLocaleString('en-KE'):v.toLocaleString('en-KE')}</button>`).join('');
     setPi('Cash');updPi();$('piM').classList.add('on');$('piAmt').focus()}
   if(d.stmt){const c=custById(d.stmt);$('stPhBox').style.display='none';$('stT').textContent='Statement: '+c.name;$('stWa').textContent='Send statement on WhatsApp';const t=stmtText(c);$('stText').textContent=t;$('stWa').href=waTo(c.phone,'```\n'+t+'\n```');$('stM').classList.add('on')}
+  if(d.clim){if(role(S.cashier)!='Owner'){toast('Only the Owner can set a deni limit');return}limC=custById(d.clim);$('limT').textContent='Deni limit: '+limC.name;$('limP').textContent='Owes now: '+ksh(balance(limC.id))+'. The till stops new deni above this amount. Leave empty for no limit.';$('limIn').value=limC.limit||'';$('limM').classList.add('on');setTimeout(()=>$('limIn').focus(),50)}
   if(d.cdel){const c=custById(d.cdel),b=balance(c.id);ask('Delete '+c.name+'?',b>0?`They still owe ${ksh(b)}. Their sales stay in your records.`:'Their sales stay in your records.','Delete',()=>{S.customers=S.customers.filter(x=>x!==c);logA('Customer deleted',c.name+(b>0?' (owed '+ksh(b)+')':''));save();renderCust()})}
 };
 $('piQuick').onclick=e=>{const a=e.target.dataset.a;if(a){$('piAmt').value=a;updPi()}};
@@ -1830,7 +1914,7 @@ function openDeni(o){dnO=o;$('dnP').textContent='Receipt #'+o.no+' · '+ksh(o.to
 function dnShow(){const n=$('dnCust').value=='new';$('dnName').style.display=$('dnPhone').style.display=n?'':'none'}
 $('dnCust').onchange=dnShow;$('dnNo').onclick=()=>$('dnM').classList.remove('on');
 $('dnGo').onclick=()=>{const o=dnO;let c=null,v=$('dnCust').value;if(v=='new'){const n=$('dnName').value.trim();if(!n){toast('Type the customer name');$('dnName').focus();return}c=S.customers.find(x=>x.name.trim().toLowerCase()==n.toLowerCase());if(!c){c={id:'c'+Date.now(),name:n,phone:$('dnPhone').value.trim(),created:Date.now()};S.customers.push(c)}}else c=S.customers.find(x=>x.id==v);
-  if(!c){toast('Choose the customer');return}const was=o.method=='Split'?'Cash + M-Pesa':o.method;
+  if(!c){toast('Choose the customer');return}if(!limCheck(c.id,o.total,()=>$('dnGo').click()))return;const was=o.method=='Split'?'Cash + M-Pesa':o.method;
   o.prev={method:o.method,split:o.split,code:o.code,tendered:o.tendered,change:o.change,by:S.cashier,at:Date.now()};o.method='Credit';o.custId=c.id;o.customer=c.name;delete o.split;delete o.code;delete o.tendered;delete o.change;
   logA('Changed to deni','Receipt #'+o.no+' '+ksh(o.total)+' from '+was+' to '+c.name);save();$('dnM').classList.remove('on');renderOrders();toast('Receipt #'+o.no+' is now deni for '+c.name)};
 $('ordWrap').addEventListener('click',e=>{const d=e.target.dataset;if(!d.ret&&!d.deni)return;const o=S.orders.find(x=>x.no==(d.ret||d.deni)&&!x.ret);if(!o)return;e.stopImmediatePropagation();if(d.ret)openReturn(o);else openDeni(o)},true);
@@ -2138,20 +2222,21 @@ async function tkPull(){if(!tkOn())return;const from=S.tkT||Date.now()-12*36e5;
       const i=S.tickets.findIndex(t=>t.id==v.id),old=i<0?null:S.tickets[i];if(old&&(old.dirty||(old.u||0)>=(v.u||0)))return;
       if(i<0)S.tickets.push(v);else S.tickets[i]=v;
       if(S.tkRole=='ctr'&&!old&&v.status=='new')news.push(v);
-      if(S.tkRole=='tab'&&v.status=='ready'&&(!old||old.status!='ready'))ready.push(v)});
+      if((S.tkRole=='tab'||S.tkRole=='scr')&&v.status=='ready'&&(!old||old.status!='ready'))ready.push(v)});
     S.tkT=maxT;const cut=Date.now()-2*864e5;S.tickets=S.tickets.filter(t=>t.time>cut||t.dirty);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
     if(news.length){tkBeep(3);toast('📲 New tablet order: '+news.map(t=>t.code+(t.name?' '+t.name:'')).join(', '))}
-    if(ready.length){tkBeep(2);toast('✅ Ready at the counter: '+ready.map(t=>t.code+(t.name?' '+t.name:'')).join(', '))}
+    if(ready.length&&S.tkRole=='scr'){tkBeep(4);scrFlash=Date.now()}else if(ready.length){tkBeep(2);toast('✅ Ready at the counter: '+ready.map(t=>t.code+(t.name?' '+t.name:'')).join(', '))}
     tkRender()}catch(e){}}
 async function tkTick(){if(tkBusy||!tkOn()||document.hidden)return;tkBusy=true;try{await tkFlush();await tkPull();tkLast=Date.now()}finally{tkBusy=false}}
-setInterval(tkTick,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tkTick()});
+setInterval(tkTick,10000);setTimeout(tkTick,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tkTick()});
 var tkLines=t=>t.items.map(l=>`<li><b>${esc(l.name)}</b> ${l.unit=='kg'?kg(l.qty):l.qty+' pc'}<span>${ksh(l.amt)}</span></li>`).join('');
 var tkTot=t=>sums(t.items,t.disc||0,S.tax).total;
-function tkRender(){if(!S.tickets)S.tickets=[];if(!TK_ST)return;const box=$('tkBox'),btn=$('sendTk');if(!box)return;const on=tkOn();
+function tkRender(){if(!S.tickets)S.tickets=[];if(!TK_ST)return;const box=$('tkBox'),btn=$('sendTk');if(!box)return;const on=tkOn();scrRender();
   btn.style.display=on&&S.tkRole=='tab'?'':'none';
   if(!S.tkRole){box.innerHTML='';return}
   if(!on){box.innerHTML=`<div class="tk-off">📲 Tablet orders are on, but this device is not syncing. Settings → Branch &amp; sync: sign in and choose the branch.</div>`;return}
   const open=S.tickets.filter(t=>t.br==S.branch&&['new','prep','ready'].includes(t.status)).sort((a,b)=>a.time-b.time);
+  if(S.tkRole=='scr'){box.innerHTML=`<div class="tk-off" style="background:var(--soft);color:var(--ink)">📺 This device is the Ready screen. <button class="btn tk-b" id="scrOpen" type="button">Show the screen</button></div>`;return}
   if(S.tkRole=='tab'){const mine=S.tickets.filter(t=>t.br==S.branch&&t.time>Date.now()-864e5&&t.status!='cancel').sort((a,b)=>b.time-a.time).slice(0,6);
     box.innerHTML=mine.length?`<div class="tk-h">📲 Orders sent to the counter</div>`+mine.map(t=>`<div class="tk tk-${t.status}"><div class="tk-top"><b>${esc(t.code)}${t.name?' · '+esc(t.name):''}</b><span class="tk-st">${t.dirty?'Sending…':TK_ST[t.status]}${t.status=='ready'?' ✅':''}</span></div><div class="note">${t.items.map(l=>esc(l.name)+' '+(l.unit=='kg'?kg(l.qty):l.qty+' pc')).join(', ')} · ${ksh(tkTot(t))}${t.no?' · receipt #'+t.no:''}</div>${t.status=='new'?`<button class="btn tk-b" data-tkx="${t.id}">Cancel</button>`:''}</div>`).join(''):'';return}
   box.innerHTML=open.length?`<div class="tk-h">📲 Tablet orders <span>${open.length}</span></div>`+open.map(t=>`<div class="tk tk-${t.status}${S.cartTk==t.id?' tk-cur':''}">
@@ -2169,7 +2254,21 @@ $('sendTk').onclick=()=>{if(!S.cart.length)return;if(!tkOn()){toast('Sign in to 
 $('tkNo').onclick=()=>$('tkM').classList.remove('on');
 $('tkGo').onclick=()=>{S.tkNext=(S.tkNext||0)+1;const now=Date.now(),t={id:'t'+now+Math.random().toString(36).slice(2,6),code:'T'+S.tkNext,br:S.branch,time:now,u:now,by:S.cashier,name:$('tkName').value.trim(),note:$('tkNote').value.trim(),mode:S.mode,disc:S.disc,items:S.cart.map(l=>({...l})),status:'new',dirty:true};
   S.tickets.push(t);S.cart=[];S.disc=0;S.cartTk=null;logA('Order sent to counter',t.code+(t.name?' '+t.name:'')+' · '+ksh(tkTot(t)));save();$('tkM').classList.remove('on');renderReg();toast('Sent to the counter as '+t.code);tkFlush()};
-if($('sTkRole')){$('sTkRole').value=S.tkRole||'';$('sTkRole').onchange=e=>{S.tkRole=e.target.value;S.tkT=0;save();tkRender();tkTick();toast(S.tkRole=='tab'?'This device now sends orders to the counter':S.tkRole=='ctr'?'This device now gets tablet orders':'Tablet orders turned off')}}
+
+/* ---------- Ready screen: big order numbers for customers ---------- */
+var scrHide=false,scrFlash=0;
+function scrRender(){const el=$('tkScr');if(!el)return;const show=S.tkRole=='scr'&&tkOn()&&!scrHide;el.hidden=!show;document.body.classList.toggle('scr-on',show);if(!show)return;
+  const L=(S.tickets||[]).filter(t=>t.br==S.branch&&t.time>Date.now()-864e5),tag=t=>`<div class="scr-n"><b>${esc(t.code)}</b>${t.name?`<span>${esc(t.name)}</span>`:''}</div>`;
+  const prep=L.filter(t=>t.status=='new'||t.status=='prep').sort((a,b)=>a.time-b.time),ready=L.filter(t=>t.status=='ready').sort((a,b)=>b.u-a.u);
+  $('scrName').textContent=S.name||'';$('scrTime').textContent=hm(Date.now());
+  $('scrPrep').innerHTML=prep.map(tag).join('')||'<p class="scr-none">—</p>';
+  $('scrReady').innerHTML=ready.map(tag).join('')||'<p class="scr-none">—</p>';
+  el.classList.toggle('flash',Date.now()-scrFlash<6000);
+  $('scrFoot').textContent='Pay at the counter when your number is ready. Asante!'}
+$('scrX').onclick=()=>{scrHide=true;scrRender();toast('Screen closed. Press "Show the screen" to open it again.')};
+$('tkBox').addEventListener('click',e=>{if(e.target.id=='scrOpen'){scrHide=false;scrRender();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(x){}}});
+setInterval(()=>{if(S.tkRole=='scr')scrRender()},5000);
+if($('sTkRole')){$('sTkRole').value=S.tkRole||'';$('sTkRole').onchange=e=>{S.tkRole=e.target.value;S.tkT=0;save();tkRender();tkTick();scrHide=false;toast(S.tkRole=='scr'?'This device is now the Ready screen':S.tkRole=='tab'?'This device now sends orders to the counter':S.tkRole=='ctr'?'This device now gets tablet orders':'Tablet orders turned off')}}
 
 
 
