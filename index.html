@@ -314,6 +314,33 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
 .pv-do ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
 .pv-do li{font-size:14.5px}
 @media (max-width:700px){.pv-keep{grid-template-columns:1fr}.pv-act .btn{flex:1 1 auto}}
+/* ---- Tablet orders ---- */
+#sendTk{grid-column:1/-1;background:#111;color:#fff;border-color:#111;font-weight:800;font-size:18px;min-height:52px}
+:root[data-theme=night] #sendTk{background:#fff;color:#111;border-color:#fff}
+#sendTk:disabled{opacity:.45}
+.tk-set{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.tk-set select{width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px;min-height:44px}
+.tk-off{background:var(--warn);color:var(--warnInk);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.tk-h{font-weight:800;font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.tk-h span{background:#c8102e;color:#fff;border-radius:99px;padding:0 9px;font-size:13px}
+.tk{background:var(--card);border:1.5px solid var(--line);border-left:6px solid #c8102e;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.tk.tk-new{animation:tkPulse 1.2s ease-in-out 3}
+.tk.tk-prep{border-left-color:#e0a100}
+.tk.tk-ready{border-left-color:#0f7b3f}
+.tk.tk-done{border-left-color:var(--line);opacity:.75}
+.tk.tk-cur{outline:3px solid #c8102e;outline-offset:1px}
+.tk-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tk-top b{font-size:16px}
+.tk-st{font-size:12.5px;font-weight:700;color:var(--mute);white-space:nowrap}
+.tk-ready .tk-st{color:#0f7b3f}
+.tk ul{list-style:none;margin:6px 0 0;padding:0}
+.tk li{display:flex;gap:6px;font-size:15px;padding:2px 0}
+.tk li span{margin-left:auto;color:var(--mute)}
+.tk-note{margin-top:6px;font-size:14px;background:var(--soft);border-radius:8px;padding:5px 8px}
+.tk-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tk-b{min-height:38px!important;padding:5px 12px;font-size:14px;flex:0 0 auto}
+.tk-b.pay2{background:#c8102e;color:#fff;border-color:#c8102e;flex:1 1 auto}
+@keyframes tkPulse{50%{box-shadow:0 0 0 4px rgb(200 16 46/.35)}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
@@ -348,10 +375,11 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
     </section>
     <aside class="side" aria-label="Current sale">
       <div class="held" id="held"></div>
-      <div class="roll"><div class="paper" id="ticket"></div></div>
+      <div class="roll"><div id="tkBox"></div><div class="paper" id="ticket"></div></div>
       <div class="act">
         <button class="btn" id="hold">Hold sale</button>
         <button class="btn" id="clear">Clear</button>
+        <button class="btn" id="sendTk" type="button" style="display:none">📨 Send to counter</button>
         <button class="btn pay" id="charge"><span>Charge</span><span id="chargeAmt">KSh 0</span></button>
       </div>
     </aside>
@@ -442,6 +470,12 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
       </div>
       <div class="row" style="margin-top:12px"><button class="btn pay sm" id="fbIn" type="button">Sign in &amp; start sync</button><button class="btn" id="fbSync" type="button">Sync now</button><button class="btn" id="fbOut" type="button">Sign out</button></div>
       <div class="row" style="margin-top:10px;align-items:center"><input id="fbCode" placeholder="Paste setup code from the owner" autocomplete="off" spellcheck="false" style="flex:1 1 240px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;min-height:44px"><button class="btn" id="fbUse" type="button">Use setup code</button><button class="btn" id="fbShare" type="button">Share setup with a branch</button></div>
+      <div class="tk-set">
+        <b>Tablet orders</b>
+        <p class="note" style="margin:2px 0 8px">A tablet takes the order and sends it to the counter. The counter gets ready the meat, presses <b>Ready</b>, then charges. Both devices must be signed in to sync and set to the same branch.</p>
+        <label class="note" for="sTkRole">This device is</label>
+        <select id="sTkRole"><option value="">Not used</option><option value="tab">📲 The order tablet (sends orders)</option><option value="ctr">🧾 The counter (gets tablet orders)</option></select>
+      </div>
     </div>
     <div class="card">
       <h3>Receipt details</h3>
@@ -790,6 +824,16 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
   <div class="act" style="padding:0;border:0;background:none"><button class="btn" id="rtNo" type="button">Cancel</button><button class="btn" id="rtAll" type="button">Return everything</button><button class="btn pay sm" id="rtGo" type="button" style="grid-column:1/-1">Return selected</button></div>
 </div></div>
 
+<div class="modal" id="tkM" role="dialog" aria-modal="true" aria-labelledby="tkT"><div class="box">
+  <h3 id="tkT">Send to counter</h3>
+  <p class="note" id="tkP" style="margin:0 0 10px"></p>
+  <label for="tkName" class="note">Customer name or table</label>
+  <input id="tkName" class="big-in" maxlength="30" autocomplete="off" placeholder="e.g. Mama Wanjiku, Table 3" style="font-size:18px">
+  <label for="tkNote" class="note" style="display:block;margin-top:8px">Note for the counter (optional)</label>
+  <input id="tkNote" class="big-in" maxlength="80" autocomplete="off" placeholder="e.g. cut small, no bones" style="font-size:18px">
+  <div class="act" style="padding:14px 0 0;border:0;background:none"><button class="btn" id="tkNo" type="button">Cancel</button><button class="btn pay sm" id="tkGo" type="button">Send</button></div>
+</div></div>
+
 <div class="modal" id="dnM" role="dialog" aria-modal="true" aria-labelledby="dnT"><div class="box">
   <h3 id="dnT">Change to deni</h3>
   <p class="note" id="dnP" style="margin:0 0 10px"></p>
@@ -957,11 +1001,12 @@ function totHTML(o){
 }
 function renderTicket(){
   const T=sums(S.cart,S.disc,S.tax);
-  $('ticket').innerHTML=`<h2>Sale #${S.next}</h2><div class="sub">${S.mode=='wholesale'?'<b style="color:var(--c1)">WHOLESALE</b> · ':''}${esc(S.cashier)} · ${hm(Date.now())}${(b=>b?`<br><b>📦 Order of ${esc(b.name)}</b>${b.dep?' · deposit '+ksh(b.dep)+' paid':''}`:'')(bkCur())}</div>`+
+  $('ticket').innerHTML=`<h2>Sale #${S.next}</h2><div class="sub">${(t=>t?'<b>📲 Tablet order '+esc(t.code)+(t.name?' · '+esc(t.name):'')+'</b><br>':'')(typeof tkCur=='function'&&tkCur())}${S.mode=='wholesale'?'<b style="color:var(--c1)">WHOLESALE</b> · ':''}${esc(S.cashier)} · ${hm(Date.now())}${(b=>b?`<br><b>📦 Order of ${esc(b.name)}</b>${b.dep?' · deposit '+ksh(b.dep)+' paid':''}`:'')(bkCur())}</div>`+
     (S.cart.length?linesHTML(S.cart,true)+totHTML({sub:T.sub,d:T.d,pct:S.disc,t:T.t,tp:S.tax,total:T.total}):'<p style="text-align:center;color:#6e5c59;padding:18px 0">Tap a product to start the sale.</p>')+
     `<div class="disc" role="group" aria-label="Discount">${[0,5,10].map(p=>`<button data-disc="${p}" aria-pressed="${S.disc==p}">${p?p+'% off':'No discount'}</button>`).join('')}</div>`;
   $('chargeAmt').textContent=ksh(T.total);
-  ['charge','hold','clear'].forEach(id=>$(id).disabled=!S.cart.length);
+  ['charge','hold','clear','sendTk'].forEach(id=>$(id).disabled=!S.cart.length);
+  if(typeof tkRender=='function')tkRender();
   $('held').innerHTML=S.held.map((h,i)=>`<button data-recall="${i}">Recall #${h.no}${h.mode=='wholesale'?' (W)':''} · ${ksh(sums(h.cart,h.disc,S.tax).total)}</button>`).join('');
   $('held').style.display=S.held.length?'':'none';
 }
@@ -1017,11 +1062,11 @@ $('ticket').onclick=e=>{
   else return;
   save();renderReg();
 };
-$('clear').onclick=()=>{const c=S.cart,d=S.disc;if(c.length)logA('Sale cleared',c.map(l=>l.name).join(', ')+' = '+ksh(sums(c,d,S.tax).total));S.cart=[];S.disc=0;S.cartBk=null;save();renderReg();toast('Sale cleared',()=>{S.cart=c;S.disc=d;save();renderReg()})};
-$('hold').onclick=()=>{S.held.push({no:S.next++,cart:S.cart,disc:S.disc,mode:S.mode,bk:S.cartBk||null});S.cart=[];S.disc=0;S.cartBk=null;save();renderReg();toast('Sale held')};
+$('clear').onclick=()=>{const c=S.cart,d=S.disc;if(c.length)logA('Sale cleared',c.map(l=>l.name).join(', ')+' = '+ksh(sums(c,d,S.tax).total));S.cart=[];S.disc=0;S.cartBk=null;S.cartTk=null;save();renderReg();toast('Sale cleared',()=>{S.cart=c;S.disc=d;save();renderReg()})};
+$('hold').onclick=()=>{S.held.push({no:S.next++,cart:S.cart,disc:S.disc,mode:S.mode,bk:S.cartBk||null,tk:S.cartTk||null});S.cart=[];S.disc=0;S.cartBk=null;S.cartTk=null;save();renderReg();toast('Sale held')};
 $('held').onclick=e=>{const i=e.target.dataset.recall;if(i==null)return;
   if(S.cart.length)S.held.push({no:S.next++,cart:S.cart,disc:S.disc,mode:S.mode});
-  const h=S.held.splice(i,1)[0];S.cart=h.cart;S.disc=h.disc;S.cartBk=h.bk||null;S.mode=h.mode||'retail';save();renderReg()};
+  const h=S.held.splice(i,1)[0];S.cart=h.cart;S.disc=h.disc;S.cartBk=h.bk||null;S.cartTk=h.tk||null;S.mode=h.mode||'retail';save();renderReg()};
 
 /* ---------- payment & receipt ---------- */
 /* ---------- customer orders (bookings): meat booked for another day, with an optional deposit ---------- */
@@ -1093,7 +1138,7 @@ function payRefresh(){const T=payTot(),b=bkCur(),dep=bkDep();$('due').textConten
   const qs=[T.total,Math.ceil(T.total/50)*50,Math.ceil(T.total/100)*100,Math.ceil(T.total/500)*500,Math.ceil(T.total/1000)*1000];
   $('quick').innerHTML=[...new Set(qs)].slice(0,5).map((v,i)=>`<button class="chip" data-t="${v}">${i?v.toLocaleString('en-KE'):'Exact'}</button>`).join('');updChange()}
 $('charge').onclick=()=>{if(wholeAsk())return;
-  $('tend').value='';$('mpCode').value='';$('spMp').value='';$('spCash').value='';$('spCash').dataset.auto='1';$('spCode').value='';$('custName').value='';$('custPh').value='';
+  $('tend').value='';$('mpCode').value='';$('spMp').value='';$('spCash').value='';$('spCash').dataset.auto='1';$('spCode').value='';$('custName').value='';$('custPh').value='';if(typeof tkCur=='function'){const t=tkCur();if(t&&t.name)$('custName').value=t.name}
   {const b=bkCur();if(b){$('custName').value=b.name;$('custPh').value=b.phone||''}}rwOn=false;
   $('dlOn').checked=false;$('dlBox').hidden=true;['dlPlace','dlRider','dlFee'].forEach(i=>$(i).value='');$('dlPayR').checked=true;$('dlLater').checked=false;document.querySelector('#payM .tabs').style.display='';
   renderCrSelect();setMethod('Cash');payRefresh();updRw();$('payM').classList.add('on');$('tend').focus();
@@ -1124,6 +1169,7 @@ $('payDone').onclick=()=>{
   if(bk){bk.status='done';bk.end=Date.now();bk.no=o.no;S.cartBk=null;if(dep){if(method=='Credit')bkPay(dep,'Deposit',bk,'Deposit from order',o.custId);else bkPay(-dep,method=='M-Pesa'?'M-Pesa':'Cash',bk,'Deposit used on receipt #'+o.no)}logA('Customer order sold',bk.name+' · receipt #'+o.no)}
   if(o.dl&&fee&&$('dlPayR').checked){S.expenses.push({id:'e'+Date.now(),br:S.branch||'',time:Date.now(),cat:'Transport',amount:fee,from:'Cash',note:'Delivery rider'+(o.dl.rider?' '+o.dl.rider:'')+' · receipt #'+o.no,by:S.cashier})}
   if(o.dl)logA(later?'Sent for delivery (not paid yet)':'Delivery',(o.customer||'')+' → '+(o.dl.place||'')+(o.dl.rider?' · rider '+o.dl.rider:'')+' · '+ksh(o.total));
+  if(typeof tkCur=='function'){const t=tkCur();if(t){o.tk=t.code;tkSet(t,'done',{no:o.no});logA('Tablet order sold',t.code+(t.name?' '+t.name:'')+' · receipt #'+o.no)}}S.cartTk=null;
   moveStock(o,-1);S.orders.push(o);if(o.disc)logA('Discount given','Receipt #'+o.no+' '+o.discPct+'% = '+ksh(o.disc));S.cart=[];S.disc=0;save();
   $('payM').classList.remove('on');openReceipt(o);renderReg();
 };
@@ -1609,7 +1655,7 @@ $('wipe').onclick=()=>{if(role(S.cashier)!='Owner'){toast('Only the Owner can do
     setTimeout(()=>ask('Are you sure?','Last check: all test sales and customers will be gone for good.','Yes, start fresh',()=>{
       const own=r=>!S.branch||!r.br||r.br===S.branch;
       if(S.branch)SYNC_COLLS.forEach(k=>(S[k]||[]).forEach(r=>{if(own(r))syncDelete(k,r)}));
-      S.orders=[];S.held=[];S.bookings=[];S.cartBk=null;S.cashCounts=[];S.transfers=[];S.trIn=[];S.cuts=[];S.cart=[];S.closes={};S.payments=[];S.expenses=[];S.stockIns=[];S.supPays=[];S.wastes=[];S.customers=[];
+      S.orders=[];S.held=[];S.bookings=[];S.cartBk=null;S.tickets=[];S.cartTk=null;S.cashCounts=[];S.transfers=[];S.trIn=[];S.cuts=[];S.cart=[];S.closes={};S.payments=[];S.expenses=[];S.stockIns=[];S.supPays=[];S.wastes=[];S.customers=[];
       S.products.forEach(p=>{p.stock=null});S.next=1001;S.disc=0;S.log=[];S.alertDay='';
       logA('STARTED FRESH','All test data deleted ('+n+' receipts, '+c+' customers)');save();syncSoon();
       try{renderSet();renderMenu();renderKeys();renderTicket()}catch(e){}
@@ -2072,6 +2118,59 @@ $('fbUse').onclick=()=>{const m=($('fbCode').value||'').match(/SMSETUP:([A-Za-z0
 $('fbSync').onclick=()=>syncNow(true);
 $('fbOut').onclick=()=>ask('Stop syncing on this device?','Sales stay on this device. Sign in again to send them.','Sign out',()=>{S.fbAuth=null;FBT={tok:'',exp:0};logA('Sync signed out','');save();renderSyncSet();renderSyncDot()});
 setInterval(()=>{if(fbOn()&&S.branch)syncNow()},60000);addEventListener('online',()=>syncSoon());
+/* ---------- tablet orders: the tablet sends, the counter gets ready and charges ---------- */
+if(!S.tickets)S.tickets=[];if(S.tkRole==null)S.tkRole='';
+var TK_ST={new:'New',prep:'Getting ready',ready:'Ready',done:'Sold',cancel:'Cancelled'};
+let tkBusy=false,tkLast=0;
+function tkOn(){return !!(S.tkRole&&S.branch&&typeof fbOn=='function'&&fbOn())}
+function tkCur(){return S.cartTk&&(S.tickets||[]).find(t=>t.id==S.cartTk&&t.status!='done'&&t.status!='cancel')||null}
+function tkBeep(n){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=tkBeep.c||(tkBeep.c=new A());for(let i=0;i<(n||2);i++){const o=c.createOscillator(),g=c.createGain();o.frequency.value=i%2?660:880;o.connect(g);g.connect(c.destination);const t0=c.currentTime+i*.22;g.gain.setValueAtTime(.25,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.2);o.start(t0);o.stop(t0+.21)}}catch(e){}}
+function tkSet(t,st,extra){t.status=st;t.u=Date.now();t.dirty=true;if(extra)Object.assign(t,extra);save();tkFlush();tkRender()}
+async function tkFlush(){if(!tkOn())return;const d=S.tickets.filter(t=>t.dirty);if(!d.length)return;
+  try{const tok=await fbToken(),w=d.map(t=>{const v={...t};delete v.dirty;return {update:{name:fsName('tickets',t.br+'_'+t.id),fields:{br:{stringValue:t.br},t:{integerValue:String(t.u)},j:{stringValue:JSON.stringify(v)}}}}});
+    const r=await fetch(fsBase()+':commit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({writes:w})});
+    if(r.ok){d.forEach(t=>{if(t.u<=Date.now())delete t.dirty});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}tkRender()}}catch(e){}}
+async function tkPull(){if(!tkOn())return;const from=S.tkT||Date.now()-12*36e5;
+  try{const tok=await fbToken(),r=await fetch(fsBase()+':runQuery',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},
+      body:JSON.stringify({structuredQuery:{from:[{collectionId:'tickets'}],where:{fieldFilter:{field:{fieldPath:'t'},op:'GREATER_THAN',value:{integerValue:String(from)}}}}})});
+    const j=await r.json();if(!r.ok)return;let maxT=from,news=[],ready=[];
+    (Array.isArray(j)?j:[]).filter(x=>x.document).forEach(x=>{let v;try{v=JSON.parse(x.document.fields.j.stringValue)}catch(e){return}maxT=Math.max(maxT,v.u||0);if(v.br!==S.branch)return;
+      const i=S.tickets.findIndex(t=>t.id==v.id),old=i<0?null:S.tickets[i];if(old&&(old.dirty||(old.u||0)>=(v.u||0)))return;
+      if(i<0)S.tickets.push(v);else S.tickets[i]=v;
+      if(S.tkRole=='ctr'&&!old&&v.status=='new')news.push(v);
+      if(S.tkRole=='tab'&&v.status=='ready'&&(!old||old.status!='ready'))ready.push(v)});
+    S.tkT=maxT;const cut=Date.now()-2*864e5;S.tickets=S.tickets.filter(t=>t.time>cut||t.dirty);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    if(news.length){tkBeep(3);toast('📲 New tablet order: '+news.map(t=>t.code+(t.name?' '+t.name:'')).join(', '))}
+    if(ready.length){tkBeep(2);toast('✅ Ready at the counter: '+ready.map(t=>t.code+(t.name?' '+t.name:'')).join(', '))}
+    tkRender()}catch(e){}}
+async function tkTick(){if(tkBusy||!tkOn()||document.hidden)return;tkBusy=true;try{await tkFlush();await tkPull();tkLast=Date.now()}finally{tkBusy=false}}
+setInterval(tkTick,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tkTick()});
+var tkLines=t=>t.items.map(l=>`<li><b>${esc(l.name)}</b> ${l.unit=='kg'?kg(l.qty):l.qty+' pc'}<span>${ksh(l.amt)}</span></li>`).join('');
+var tkTot=t=>sums(t.items,t.disc||0,S.tax).total;
+function tkRender(){if(!S.tickets)S.tickets=[];if(!TK_ST)return;const box=$('tkBox'),btn=$('sendTk');if(!box)return;const on=tkOn();
+  btn.style.display=on&&S.tkRole=='tab'?'':'none';
+  if(!S.tkRole){box.innerHTML='';return}
+  if(!on){box.innerHTML=`<div class="tk-off">📲 Tablet orders are on, but this device is not syncing. Settings → Branch &amp; sync: sign in and choose the branch.</div>`;return}
+  const open=S.tickets.filter(t=>t.br==S.branch&&['new','prep','ready'].includes(t.status)).sort((a,b)=>a.time-b.time);
+  if(S.tkRole=='tab'){const mine=S.tickets.filter(t=>t.br==S.branch&&t.time>Date.now()-864e5&&t.status!='cancel').sort((a,b)=>b.time-a.time).slice(0,6);
+    box.innerHTML=mine.length?`<div class="tk-h">📲 Orders sent to the counter</div>`+mine.map(t=>`<div class="tk tk-${t.status}"><div class="tk-top"><b>${esc(t.code)}${t.name?' · '+esc(t.name):''}</b><span class="tk-st">${t.dirty?'Sending…':TK_ST[t.status]}${t.status=='ready'?' ✅':''}</span></div><div class="note">${t.items.map(l=>esc(l.name)+' '+(l.unit=='kg'?kg(l.qty):l.qty+' pc')).join(', ')} · ${ksh(tkTot(t))}${t.no?' · receipt #'+t.no:''}</div>${t.status=='new'?`<button class="btn tk-b" data-tkx="${t.id}">Cancel</button>`:''}</div>`).join(''):'';return}
+  box.innerHTML=open.length?`<div class="tk-h">📲 Tablet orders <span>${open.length}</span></div>`+open.map(t=>`<div class="tk tk-${t.status}${S.cartTk==t.id?' tk-cur':''}">
+    <div class="tk-top"><b>${esc(t.code)}${t.name?' · '+esc(t.name):''}</b><span class="tk-st">${TK_ST[t.status]} · ${hm(t.time)}</span></div>
+    <ul>${tkLines(t)}</ul>${t.note?`<div class="tk-note">📝 ${esc(t.note)}</div>`:''}
+    <div class="tk-acts">${t.status=='new'?`<button class="btn tk-b" data-tkp="${t.id}">Getting ready</button>`:''}${t.status!='ready'?`<button class="btn tk-b" data-tkr="${t.id}">Ready</button>`:''}<button class="btn tk-b pay2" data-tkc="${t.id}">Charge ${ksh(tkTot(t))}</button><button class="btn tk-b" data-tkx="${t.id}" title="Cancel this order">✕</button></div></div>`).join(''):''}
+$('tkBox').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.tkp||b.dataset.tkr||b.dataset.tkc||b.dataset.tkx,t=S.tickets.find(x=>x.id==id);if(!t)return;
+  if(b.dataset.tkp)tkSet(t,'prep');
+  else if(b.dataset.tkr){tkSet(t,'ready');toast(t.code+' is ready. The tablet will see it.')}
+  else if(b.dataset.tkx)ask('Cancel order '+t.code+'?',(t.name?t.name+' · ':'')+t.items.map(l=>l.name).join(', '),'Cancel order',()=>{tkSet(t,'cancel');if(S.cartTk==t.id)S.cartTk=null;logA('Tablet order cancelled',t.code+(t.name?' '+t.name:''));renderReg()});
+  else if(b.dataset.tkc){const go=()=>{S.mode=t.mode||'retail';S.cart=t.items.map(l=>({...l}));S.disc=t.disc||0;S.cartBk=null;S.cartTk=t.id;save();renderReg();$('charge').click()};
+    if(S.cart.length&&S.cartTk!=t.id)ask('Put the current sale on hold?','The sale on the screen is held so you can charge '+t.code+'.','Hold and charge',()=>{$('hold').click();go()});else go()}};
+$('sendTk').onclick=()=>{if(!S.cart.length)return;if(!tkOn()){toast('Sign in to sync first (Settings → Branch & sync)');return}
+  $('tkP').textContent=S.cart.map(l=>l.name+' '+(l.unit=='kg'?kg(l.qty):l.qty+' pc')).join(', ')+' · '+ksh(sums(S.cart,S.disc,S.tax).total);$('tkName').value='';$('tkNote').value='';$('tkM').classList.add('on');setTimeout(()=>$('tkName').focus(),50)};
+$('tkNo').onclick=()=>$('tkM').classList.remove('on');
+$('tkGo').onclick=()=>{S.tkNext=(S.tkNext||0)+1;const now=Date.now(),t={id:'t'+now+Math.random().toString(36).slice(2,6),code:'T'+S.tkNext,br:S.branch,time:now,u:now,by:S.cashier,name:$('tkName').value.trim(),note:$('tkNote').value.trim(),mode:S.mode,disc:S.disc,items:S.cart.map(l=>({...l})),status:'new',dirty:true};
+  S.tickets.push(t);S.cart=[];S.disc=0;S.cartTk=null;logA('Order sent to counter',t.code+(t.name?' '+t.name:'')+' · '+ksh(tkTot(t)));save();$('tkM').classList.remove('on');renderReg();toast('Sent to the counter as '+t.code);tkFlush()};
+if($('sTkRole')){$('sTkRole').value=S.tkRole||'';$('sTkRole').onchange=e=>{S.tkRole=e.target.value;S.tkT=0;save();tkRender();tkTick();toast(S.tkRole=='tab'?'This device now sends orders to the counter':S.tkRole=='ctr'?'This device now gets tablet orders':'Tablet orders turned off')}}
+
 
 
 /* ---------- branch data clean-up, backup restore, per-branch prices ---------- */
