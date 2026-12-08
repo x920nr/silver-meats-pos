@@ -2196,8 +2196,8 @@ const setupCode=()=>'SMSETUP:'+btoa(JSON.stringify({p:S.fbProj||'',k:S.fbKey||''
 $('fbShare').onclick=()=>{if(!S.fbProj||!S.fbKey){toast('Set up sync on this laptop first');return}
   const t='Silver Meats till – setup code\n\n'+setupCode()+'\n\nOn the branch phone: open the Silver Meats app → Settings → Branch & sync → paste this code in "Paste setup code" → Use setup code. Then choose the branch and type the till password (ask the owner).';
   $('stPhBox').style.display='none';$('stT').textContent='Setup code for a branch';$('stText').textContent=t;$('stWa').textContent='Send setup code on WhatsApp';$('stWa').href=wa(t);$('stM').classList.add('on')};
-$('fbUse').onclick=()=>{const m=($('fbCode').value||'').match(/SMSETUP:([A-Za-z0-9+/=]+):END/);if(!m){toast('That is not a setup code. Copy the whole code starting with SMSETUP:');return}
-  let d;try{d=JSON.parse(atob(m[1]))}catch(e){toast('Setup code is damaged. Ask the owner to send it again.');return}
+$('fbUse').onclick=()=>{const raw=($('fbCode').value||'').replace(/\s+/g,''),m=raw.match(/SMSETUP:([A-Za-z0-9+/=_-]+?)(?::END|$|:)/)||raw.match(/(eyJ[A-Za-z0-9+/=_-]{20,})/);if(!m){toast('That is not a setup code. In WhatsApp, press and hold the whole message, tap Copy, then paste it here.');return}
+  let d;try{const t=m[1].replace(/-/g,'+').replace(/_/g,'/');d=JSON.parse(atob(t+'==='.slice((t.length+3)%4)))}catch(e){toast('The setup code is cut. In WhatsApp, press and hold the whole message, tap Copy, then paste it here.');return}
   if(!d.p||!d.k){toast('Setup code is incomplete');return}S.fbProj=d.p;S.fbKey=d.k;if(d.e)S.fbEmail=d.e;$('fbCode').value='';logA('Sync setup code used',d.p);save();renderSyncSet();toast('Setup code saved. Now choose the branch and sign in.')};
 $('fbSync').onclick=()=>syncNow(true);
 $('fbOut').onclick=()=>ask('Stop syncing on this device?','Sales stay on this device. Sign in again to send them.','Sign out',()=>{S.fbAuth=null;FBT={tok:'',exp:0};logA('Sync signed out','');save();renderSyncSet();renderSyncDot()});
