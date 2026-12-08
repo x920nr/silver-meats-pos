@@ -342,6 +342,7 @@ button.kpi{text-align:left;width:100%;cursor:pointer}button.kpi:hover{border-col
 .tk-b.pay2{background:#c8102e;color:#fff;border-color:#c8102e;flex:1 1 auto}
 @keyframes tkPulse{50%{box-shadow:0 0 0 4px rgb(200 16 46/.35)}}
 /* ---- Ready screen, shopping list, deni limit ---- */
+#lkScr{position:fixed;inset:0;z-index:80;background:#0b0b0b;color:#fff;display:none;place-items:center;padding:16px;overflow:auto}#lkScr.on{display:grid}#lkBox{width:min(340px,100%);text-align:center;display:grid;gap:8px;justify-items:center}#lkLogo{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:14px}#lkName{font-size:24px;font-weight:800;margin:0}#lkBr{color:#bbb;font-size:15px;margin:0;min-height:1em}#lkDots{font-size:30px;letter-spacing:.35em;min-height:1.3em;margin:8px 0 0}#lkMsg{min-height:1.4em;font-weight:600;margin:0}#lkMsg.bad{color:#ff6b7a}#lkPad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}#lkPad button{min-height:64px;border-radius:14px;border:1.5px solid #333;background:#1c1c1c;color:#fff;font-size:26px;font-weight:700;cursor:pointer}#lkPad button:active{background:#333}#lkPad [data-k=ok]{background:#c8102e;border-color:#c8102e;font-size:20px}#lkHelp{color:#999;font-size:13px;margin:6px 0 0}
 #tkScr{position:fixed;inset:0;z-index:60;background:#0b0b0b;color:#fff;display:flex;flex-direction:column;padding:18px 24px}
 #tkScr[hidden]{display:none}
 body.scr-on{overflow:hidden}
@@ -538,7 +539,7 @@ body.scr-on{overflow:hidden}
         <label style="flex:1 1 220px;display:grid;gap:4px;font-size:14px;color:var(--mute)">New staff name<input id="sNew" maxlength="30" placeholder="e.g. Peter" style="padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;min-height:44px"></label>
         <button class="btn pay sm" type="submit" style="min-width:9em">Add staff</button>
       </form>
-      <label class="note" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px">Auto-lock after<select id="sLock" style="padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px"><option value="0">Never</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="30">30 minutes</option></select>without use — switches back to a cashier so reports stay private.</label>
+      <label class="note" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px">Auto-lock after<select id="sLock" style="padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px"><option value="0">Never</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="30">30 minutes</option></select>without use — closes the till (PIN screen) or switches back to a cashier, so reports stay private.</label><label class="note" style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:15px;color:var(--ink,inherit)"><input type="checkbox" id="sPinLock" style="width:22px;height:22px;flex:none;margin-top:2px"><span><b>PIN screen</b> – the till opens closed. Each person types their own PIN and the till opens in their name (cashier, manager or owner). Tap <b>Lock</b> to close it. Only the Owner can turn this on or off.</span></label>
     </div>
     <div class="card">
       <h3>Activity log</h3>
@@ -748,6 +749,7 @@ body.scr-on{overflow:hidden}
   </div>
 </div></div>
 
+<div id="lkScr" role="dialog" aria-modal="true" aria-labelledby="lkName"><div id="lkBox"><img id="lkLogo" alt=""><p id="lkName"></p><p id="lkBr"></p><div id="lkDots" aria-hidden="true"></div><p id="lkMsg" aria-live="polite"></p><div id="lkPad"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="del" aria-label="Delete">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" aria-label="Open">OPEN</button></div><p id="lkHelp">Forgot your PIN? Ask the Owner or Manager to open the till and set a new PIN in Settings → Staff.</p></div></div>
 <div class="modal" id="pinM" role="dialog" aria-modal="true" aria-labelledby="pinT"><div class="box">
   <h3 id="pinT"></h3>
   <p class="note" id="pinP" style="margin:0 0 10px"></p>
@@ -1707,16 +1709,16 @@ $('rcPrint').onclick=()=>{if(!lastOrder)return;
   document.documentElement.dataset.paper=S.paper||'80';try{window.print()}catch(e){toast('Printing is not available here')}};
 function renderStaff(){
   const isOwner=role(S.cashier)=='Owner';
-  const noPin=S.staff.filter(n=>role(n)!='Cashier'&&!S.pins[n]);
-  $('staffList').innerHTML=`${noPin.length?`<p style="width:100%;margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--warn,#fdecee);color:var(--warnInk,#8e0b20);font-weight:600">Set a PIN for ${noPin.map(esc).join(', ')} — without a PIN, anyone can switch to them and see Sales and Products.</p>`:''}<div class="scroll" style="width:100%"><table><thead><tr><th>Name</th><th>Role</th><th>PIN</th><th></th></tr></thead><tbody>${S.staff.map((n,i)=>`<tr><td><b>${esc(n)}</b>${n==S.cashier?' <small style="color:var(--c1);font-weight:700">(using till now)</small>':''}</td><td><select data-role="${i}" aria-label="Role of ${esc(n)}" ${isOwner?'':'disabled'} style="padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px">${ROLES.map(r=>`<option${r==role(n)?' selected':''}>${r}</option>`).join('')}</select></td><td>${role(n)=='Cashier'?'<span class="note">Not needed</span>':`${S.pins[n]?'<span style="color:var(--up);font-weight:700">Set ✓</span>':'<span style="color:var(--c1);font-weight:700">Not set</span>'} ${isOwner||n==S.cashier?`<button type="button" class="link" data-pin="${i}">${S.pins[n]?'Change':'Set PIN'}</button>`:''}`}</td><td class="n">${S.staff.length>1&&isOwner?`<button type="button" data-rmstaff="${i}" aria-label="Remove ${esc(n)}" style="font-weight:800;font-size:18px;padding:0 6px;color:var(--c1)">×</button>`:''}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin:8px 0 0">Owner and Manager see Sales, Products and Settings. Cashiers only see Sell and Customers. Only the Owner can change roles.</p>`;
+  const noPin=S.staff.filter(n=>(S.pinLock||role(n)!='Cashier')&&!S.pins[n]);if($('sPinLock')){$('sPinLock').checked=!!S.pinLock;$('sPinLock').disabled=!isOwner}
+  $('staffList').innerHTML=`${noPin.length?`<p style="width:100%;margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--warn,#fdecee);color:var(--warnInk,#8e0b20);font-weight:600">Set a PIN for ${noPin.map(esc).join(', ')} — ${S.pinLock?'without a PIN they cannot open the till.':'without a PIN, anyone can switch to them and see Sales and Products.'}</p>`:''}<div class="scroll" style="width:100%"><table><thead><tr><th>Name</th><th>Role</th><th>PIN</th><th></th></tr></thead><tbody>${S.staff.map((n,i)=>`<tr><td><b>${esc(n)}</b>${n==S.cashier?' <small style="color:var(--c1);font-weight:700">(using till now)</small>':''}</td><td><select data-role="${i}" aria-label="Role of ${esc(n)}" ${isOwner?'':'disabled'} style="padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px">${ROLES.map(r=>`<option${r==role(n)?' selected':''}>${r}</option>`).join('')}</select></td><td>${role(n)=='Cashier'&&!S.pinLock?'<span class="note">Not needed</span>':`${S.pins[n]?'<span style="color:var(--up);font-weight:700">Set ✓</span>':'<span style="color:var(--c1);font-weight:700">Not set</span>'} ${isOwner||n==S.cashier?`<button type="button" class="link" data-pin="${i}">${S.pins[n]?'Change':'Set PIN'}</button>`:''}`}</td><td class="n">${S.staff.length>1&&isOwner?`<button type="button" data-rmstaff="${i}" aria-label="Remove ${esc(n)}" style="font-weight:800;font-size:18px;padding:0 6px;color:var(--c1)">×</button>`:''}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin:8px 0 0">Owner and Manager see Sales, Products and Settings. Cashiers only see Sell and Customers. Only the Owner can change roles.</p>`;
 }
 $('staffList').onchange=e=>{const i=e.target.dataset.role;if(i==null)return;const n=S.staff[i],r=e.target.value;
   if(role(n)=='Owner'&&r!='Owner'&&S.staff.filter(x=>role(x)=='Owner').length==1){toast('There must be at least one Owner');renderStaff();return}
-  S.roles[n]=r;if(r=='Cashier')delete S.pins[n];logA('Role changed',n+' → '+r);save();renderStaff();applyAccess();toast(n+' is now '+r)};
+  S.roles[n]=r;if(r=='Cashier'&&!S.pinLock)delete S.pins[n];logA('Role changed',n+' → '+r);save();renderStaff();applyAccess();toast(n+' is now '+r)};
 $('staffForm').onsubmit=e=>{e.preventDefault();const n=$('sNew').value.trim();if(!n)return;if(S.staff.some(x=>x.toLowerCase()==n.toLowerCase())){toast(n+' is already on the list');return}
   S.staff.push(n);S.roles[n]='Cashier';logA('Staff added',n);save();$('sNew').value='';renderHead();renderStaff();toast(n+' added. Pick them under Cashier at the top.')};
 $('staffList').onclick=e=>{const d=e.target.dataset;
-  if(d.pin!=null){const n=S.staff[d.pin];pinAsk('PIN for '+n,'Type a new 4–6 number PIN for '+n+'. Keep it secret.',async v=>{S.pins[n]=await hashPin(v);logA('PIN set',n);save();renderStaff();toast('PIN saved for '+n);return true});return}
+  if(d.pin!=null){const n=S.staff[d.pin];pinAsk('PIN for '+n,'Type a new 4–6 number PIN for '+n+'. Keep it secret.',async v=>{const h=await hashPin(v);if(S.staff.some(x=>x!=n&&S.pins[x]===h))return 'Someone else already uses this PIN. Choose another one.';S.pins[n]=h;logA('PIN set',n);save();renderStaff();toast('PIN saved for '+n);return true});return}
   const i=d.rmstaff;if(i==null)return;const n=S.staff[i];
   if(role(n)=='Owner'&&S.staff.filter(x=>role(x)=='Owner').length==1){toast('There must be at least one Owner');return}
   ask('Remove '+n+'?','Their past sales stay in your records.','Remove',()=>{S.staff.splice(i,1);delete S.roles[n];delete S.pins[n];logA('Staff removed',n);if(!S.staff.includes(S.cashier))S.cashier=S.staff[0];save();renderHead();renderStaff();applyAccess()})};
@@ -1758,18 +1760,19 @@ async function hashPin(pin){try{const b=await crypto.subtle.digest('SHA-256',new
 let pinCb=null,pinCancel=null;
 function pinAsk(title,text,onOk,onCancel){$('pinT').textContent=title;$('pinP').textContent=text;$('pinIn').value='';$('pinErr').textContent='';pinCb=onOk;pinCancel=onCancel||null;$('pinM').classList.add('on');setTimeout(()=>$('pinIn').focus(),50)}
 $('pinNo').onclick=()=>{$('pinM').classList.remove('on');if(pinCancel)pinCancel()};
-$('pinOk').onclick=async()=>{const v=$('pinIn').value.trim();if(!/^\d{4,6}$/.test(v)){$('pinErr').textContent='Use 4 to 6 numbers.';return}const ok=await pinCb(v);if(ok===false){$('pinErr').textContent='Wrong PIN. Try again.';$('pinIn').value='';$('pinIn').focus();return}$('pinM').classList.remove('on')};
+$('pinOk').onclick=async()=>{const v=$('pinIn').value.trim();if(!/^\d{4,6}$/.test(v)){$('pinErr').textContent='Use 4 to 6 numbers.';return}const ok=await pinCb(v);if(ok===false||typeof ok=='string'){$('pinErr').textContent=typeof ok=='string'?ok:'Wrong PIN. Try again.';$('pinIn').value='';$('pinIn').focus();return}$('pinM').classList.remove('on')};
 $('pinIn').onkeydown=e=>{if(e.key=='Enter')$('pinOk').click()};
 function applyAccess(){
   RESTRICTED.forEach(v=>{const b=document.querySelector(`nav [data-v="${v}"]`);if(b)b.style.display=boss()?'':'none'});
-  $('lockBtn').style.display=boss()&&S.staff.some(n=>role(n)=='Cashier')?'':'none';
+  $('lockBtn').style.display=S.pinLock||(boss()&&S.staff.some(n=>role(n)=='Cashier'))?'':'none';
   if(!boss()&&RESTRICTED.some(v=>$(v).classList.contains('on')))show('reg');
 }
 function switchTo(n){const prev=S.cashier;S.cashier=n;if(prev!==n)logA('Till user changed',(prev||'—')+' → '+n);save();renderHead();applyAccess();if($('reg').classList.contains('on'))renderTicket();if($('set').classList.contains('on'))renderSet()}
 $('cashier').onchange=e=>{const n=e.target.value,prev=S.cashier;
+  if(S.pinLock){$('cashier').value=prev;lkShow();return}
   if(role(n)!='Cashier'&&S.pins[n]){$('cashier').value=prev;pinAsk(n+' ('+role(n)+')','Enter PIN to switch to '+n+'.',async v=>{if(await hashPin(v)!==S.pins[n])return false;switchTo(n);toast('Now selling as '+n);return true})}
   else switchTo(n)};
-$('lockBtn').onclick=()=>{const c=S.staff.find(n=>role(n)=='Cashier');if(c){switchTo(c);toast('Locked. Now selling as '+c)}};
+$('lockBtn').onclick=()=>{if(S.pinLock){lkShow();return}const c=S.staff.find(n=>role(n)=='Cashier');if(c){switchTo(c);toast('Locked. Now selling as '+c)}};
 
 
 /* ---------- expenses ---------- */
@@ -2011,7 +2014,33 @@ $('ctRows').onclick=e=>{const id=e.target.dataset.ctdel;if(!id)return;const c=S.
 
 /* ---------- auto-lock ---------- */
 var lastAct=Date.now();['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},true));
-setInterval(()=>{if(!S.lockMin||!boss()||!S.pins[S.cashier])return;if(Date.now()-lastAct<S.lockMin*60000)return;const c=S.staff.find(n=>role(n)=='Cashier');if(c){switchTo(c);toast('Locked after '+S.lockMin+' minutes without use')}},20000);
+setInterval(()=>{if(S.pinLock){if(!S.lockMin||lkOn||($('tkScr')&&!$('tkScr').hidden))return;if(Date.now()-lastAct<S.lockMin*60000)return;lkShow();return}if(!S.lockMin||!boss()||!S.pins[S.cashier])return;if(Date.now()-lastAct<S.lockMin*60000)return;const c=S.staff.find(n=>role(n)=='Cashier');if(c){switchTo(c);toast('Locked after '+S.lockMin+' minutes without use')}},20000);
+/* ---------- PIN lock screen ---------- */
+var lkOn=false,lkV='',lkBad=0,lkWait=0;
+function lkDots(){$('lkDots').textContent='●'.repeat(lkV.length)+'○'.repeat(Math.max(0,4-lkV.length))}
+function lkSay(t,bad){$('lkMsg').textContent=t;$('lkMsg').className=bad?'bad':''}
+function lkShow(){if(!S.pinLock)return;lkOn=true;lkV='';lkDots();lkSay('Type your PIN, then press OPEN');
+  $('lkName').textContent=S.name||'';const src=$('hdrLogo').getAttribute('src');$('lkLogo').style.display=src?'':'none';if(src)$('lkLogo').src=src;
+  const B=brList().find(b=>b.id==S.branch);$('lkBr').textContent=B?B.name:'';
+  document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'));$('lkScr').classList.add('on');try{document.activeElement.blur()}catch(e){}}
+function lkKey(k){if(lkV.length<6){lkV+=k;lkDots()}}
+async function lkTry(){if(Date.now()<lkWait){lkSay('Too many wrong tries. Wait '+Math.ceil((lkWait-Date.now())/1000)+' seconds.',1);return}
+  if(lkV.length<4){lkSay('A PIN has 4 to 6 numbers.',1);return}
+  const h=await hashPin(lkV);lkV='';lkDots();const n=S.staff.find(x=>S.pins[x]===h);
+  if(!n){lkBad++;if(lkBad>=5){lkBad=0;lkWait=Date.now()+30000;logA('Wrong PIN 5 times','PIN screen waited 30 seconds');save();lkSay('Wrong PIN 5 times. Wait 30 seconds.',1)}else lkSay('Wrong PIN. Try again.',1);
+    try{$('lkBox').animate([{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'none'}],{duration:250})}catch(e){}return}
+  lkBad=0;lkOn=false;$('lkScr').classList.remove('on');lastAct=Date.now();switchTo(n);logA('Till opened',n);save();toast('Welcome '+n+(role(n)!='Cashier'?' ('+role(n)+')':''))}
+$('lkPad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k=='ok')lkTry();else if(k=='del'){lkV=lkV.slice(0,-1);lkDots()}else lkKey(k)};
+window.addEventListener('keydown',e=>{if(!lkOn)return;if(/^F\d+$/.test(e.key))return;e.preventDefault();e.stopImmediatePropagation();
+  if(/^\d$/.test(e.key))lkKey(e.key);else if(e.key=='Backspace'){lkV=lkV.slice(0,-1);lkDots()}else if(e.key=='Enter')lkTry();else if(e.key=='Escape'){lkV='';lkDots()}},true);
+$('sPinLock').onchange=e=>{const on=e.target.checked;
+  if(role(S.cashier)!='Owner'){e.target.checked=!!S.pinLock;toast('Only the Owner can change this');return}
+  if(!on){S.pinLock=false;logA('PIN screen turned off','');save();renderStaff();applyAccess();toast('PIN screen is off');return}
+  e.target.checked=false;
+  if(!S.pins[S.cashier]){toast('First set your own PIN in the list above (tap Set PIN next to your name).');return}
+  pinAsk('Turn on the PIN screen','Type your own PIN to check you know it. Do not forget it – without it the till cannot be opened.',async v=>{if(await hashPin(v)!==S.pins[S.cashier])return false;
+    S.pinLock=true;logA('PIN screen turned on','');save();renderStaff();applyAccess();const miss=S.staff.filter(n=>!S.pins[n]);
+    toast('PIN screen is on.'+(miss.length?' Now set a PIN for '+miss.join(', ')+' – without one they cannot open the till.':' Tap Lock to try it.'));return true})};
 $('sLock').onchange=e=>{S.lockMin=+e.target.value;save();toast(S.lockMin?'Auto-lock after '+S.lockMin+' minutes':'Auto-lock is off')};
 
 /* ---------- cloud backup (online only) ---------- */
@@ -2352,7 +2381,7 @@ document.addEventListener('keydown',e=>{
 });
 const tick=()=>$('clock').textContent=new Date().toLocaleString('en-KE',{weekday:'short',hour:'numeric',minute:'2-digit'});
 tick();setInterval(tick,15000);
-if(boss()&&S.pins[S.cashier]){const c=S.staff.find(n=>role(n)=='Cashier');if(c){S.cashier=c;save()}}
+if(S.pinLock)setTimeout(lkShow,0);else if(boss()&&S.pins[S.cashier]){const c=S.staff.find(n=>role(n)=='Cashier');if(c){S.cashier=c;save()}}
 renderHead();applyAccess();renderReg();renderSyncDot();if(fbOn()&&S.branch)setTimeout(syncNow,2000);
 renderAlertBadge();setInterval(renderAlertBadge,60000);
 if(S.alertDay!==dk(Date.now())){S.alertDay=dk(Date.now());try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};setTimeout(openAlerts,400)}
