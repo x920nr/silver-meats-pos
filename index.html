@@ -2192,13 +2192,16 @@ $('fbIn').onclick=async()=>{const {key}=fbCfg(),email=$('fbEmail').value.trim(),
     const j=await r.json();if(!r.ok)throw new Error(((j.error&&j.error.message)||'Sign-in failed').replace(/_/g,' ').toLowerCase());
     S.fbAuth={email,refresh:j.refreshToken,uid:j.localId};FBT={tok:j.idToken,exp:Date.now()+(+j.expiresIn||3600)*1000};$('fbPass').value='';logA('Sync signed in',email);save();renderSyncSet();toast('Signed in. Syncing…');syncNow(true)}
   catch(e){toast('Sign-in: '+(navigator.onLine===false?'no internet':e.message))}finally{$('fbIn').disabled=role(S.cashier)!='Owner'}};
-const setupCode=()=>'SMSETUP:'+btoa(JSON.stringify({p:S.fbProj||'',k:S.fbKey||'',e:(S.fbAuth&&S.fbAuth.email)||S.fbEmail||''}))+':END';
+const setupCode=()=>'SMSETUP:'+btoa(unescape(encodeURIComponent(JSON.stringify({p:S.fbProj||'',k:S.fbKey||'',e:(S.fbAuth&&S.fbAuth.email)||S.fbEmail||'',st:S.staff.map(n=>[n,role(n)])}))))+':END';
 $('fbShare').onclick=()=>{if(!S.fbProj||!S.fbKey){toast('Set up sync on this laptop first');return}
-  const t='Silver Meats till – setup code\n\n'+setupCode()+'\n\nOn the branch phone: open the Silver Meats app → Settings → Branch & sync → paste this code in "Paste setup code" → Use setup code. Then choose the branch and type the till password (ask the owner).';
+  const t='Silver Meats till – setup code\n\n'+setupCode()+'\n\nOn the branch phone: open the Silver Meats app → Settings → Branch & sync → paste this code in "Paste setup code" → Use setup code. Then choose the branch and type the till password (ask the owner). Staff names come with this code: each person then sets their own PIN in Settings → Staff.';
   $('stPhBox').style.display='none';$('stT').textContent='Setup code for a branch';$('stText').textContent=t;$('stWa').textContent='Send setup code on WhatsApp';$('stWa').href=wa(t);$('stM').classList.add('on')};
 $('fbUse').onclick=()=>{const raw=($('fbCode').value||'').replace(/\s+/g,''),m=raw.match(/SMSETUP:([A-Za-z0-9+/=_-]+?)(?::END|$|:)/)||raw.match(/(eyJ[A-Za-z0-9+/=_-]{20,})/);if(!m){toast('That is not a setup code. In WhatsApp, press and hold the whole message, tap Copy, then paste it here.');return}
-  let d;try{const t=m[1].replace(/-/g,'+').replace(/_/g,'/');d=JSON.parse(atob(t+'==='.slice((t.length+3)%4)))}catch(e){toast('The setup code is cut. In WhatsApp, press and hold the whole message, tap Copy, then paste it here.');return}
-  if(!d.p||!d.k){toast('Setup code is incomplete');return}S.fbProj=d.p;S.fbKey=d.k;if(d.e)S.fbEmail=d.e;$('fbCode').value='';logA('Sync setup code used',d.p);save();renderSyncSet();toast('Setup code saved. Now choose the branch and sign in.')};
+  let d;try{const t=m[1].replace(/-/g,'+').replace(/_/g,'/');d=JSON.parse(decodeURIComponent(escape(atob(t+'==='.slice((t.length+3)%4)))))}catch(e){toast('The setup code is cut. In WhatsApp, press and hold the whole message, tap Copy, then paste it here.');return}
+  if(!d.p||!d.k){toast('Setup code is incomplete');return}S.fbProj=d.p;S.fbKey=d.k;if(d.e)S.fbEmail=d.e;$('fbCode').value='';
+  const added=[];(Array.isArray(d.st)?d.st:[]).forEach(([n,r])=>{n=String(n||'').trim().slice(0,30);if(!n||!['Owner','Manager','Cashier'].includes(r))return;if(!S.staff.includes(n)){S.staff.push(n);added.push(n)}if(!S.roles[n]||added.includes(n))S.roles[n]=r});
+  logA('Sync setup code used',d.p+(added.length?' · staff added: '+added.join(', '):''));save();renderSyncSet();try{renderHead();if(typeof renderStaff=='function')renderStaff()}catch(e){}
+  toast('Setup code saved.'+(added.length?' Staff added: '+added.join(', ')+'. Each person sets their PIN in Settings → Staff.':'')+' Now choose the branch and sign in.')};
 $('fbSync').onclick=()=>syncNow(true);
 $('fbOut').onclick=()=>ask('Stop syncing on this device?','Sales stay on this device. Sign in again to send them.','Sign out',()=>{S.fbAuth=null;FBT={tok:'',exp:0};logA('Sync signed out','');save();renderSyncSet();renderSyncDot()});
 setInterval(()=>{if(fbOn()&&S.branch)syncNow()},60000);addEventListener('online',()=>syncSoon());
