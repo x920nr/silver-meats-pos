@@ -579,6 +579,7 @@ body.scr-on{overflow:hidden}
       <p class="note" style="margin:10px 0">On a phone, <b>Save backup file</b> lets you send the file to your own WhatsApp, Gmail or Google Drive. Keep it there, away from this device.</p>
       <div class="row"><button class="btn" id="bkCopy">Copy backup as text</button><button class="btn" id="bkOpen">Restore from text</button></div>
       <p class="note" id="bkInfo" style="margin:10px 0 0"></p>
+      <div id="abBox" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)"><b>🔁 Automatic daily backup</b><p class="note" id="abInfo" style="margin:6px 0 10px"></p><div class="row" id="abBtns"><button class="btn pay sm" id="abPick" type="button">Choose backup folder</button><button class="btn" id="abNow" type="button">Back up now</button><button class="btn" id="abOff" type="button">Turn off</button></div></div>
       <div id="cloudBox" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)"><b>☁️ Cloud backup (online version)</b><p class="note" id="cloudInfo" style="margin:6px 0 10px"></p><div class="row"><button class="btn" id="cloudSave">Back up to cloud now</button><button class="btn" id="cloudLoad">Restore from cloud</button></div></div>
     </div>
     <div class="card">
@@ -930,7 +931,14 @@ body.scr-on{overflow:hidden}
   <h3 id="alT">Good morning</h3>
   <p class="note" id="alDate" style="margin:0 0 10px"></p>
   <div id="alBody"></div>
-  <div class="act" style="padding:12px 0 0;border:0;background:none"><a class="btn" id="alMgr" target="_blank" rel="noopener">Send to Manager</a><a class="btn" id="alOwn" target="_blank" rel="noopener">Send to Owner</a><button class="btn pay sm" style="grid-column:1/-1" id="alOk">OK</button></div>
+  <div class="act" style="padding:12px 0 0;border:0;background:none"><a class="btn" id="alMgr" target="_blank" rel="noopener">Send to Manager</a><a class="btn" id="alOwn" target="_blank" rel="noopener">Send to Owner</a><button class="btn" style="grid-column:1/-1" id="alWk" type="button">📊 Last week's report</button><button class="btn pay sm" style="grid-column:1/-1" id="alOk">OK</button></div>
+</div></div>
+
+<div class="modal" id="wkM" role="dialog" aria-modal="true" aria-labelledby="wkT"><div class="box wide">
+  <h3 id="wkT">📊 Last week's report</h3>
+  <p class="note" id="wkSub" style="margin:0 0 10px">Send it on WhatsApp. A new one comes every Monday.</p>
+  <pre id="wkText" style="white-space:pre-wrap;font:15px/1.45 inherit;font-family:inherit;max-height:55vh;overflow:auto;background:var(--soft);padding:12px;border-radius:10px;margin:0"></pre>
+  <div class="act" style="padding:12px 0 0;border:0;background:none"><a class="btn" id="wkMgr" target="_blank" rel="noopener">Send to Manager</a><a class="btn pay sm" id="wkOwn" target="_blank" rel="noopener">Send to Owner</a><button class="btn" id="wkCopy" type="button">Copy</button><button class="btn" id="wkOk" type="button">Close</button></div>
 </div></div>
 
 <div class="modal" id="spyM" role="dialog" aria-modal="true" aria-labelledby="spyT"><div class="box">
@@ -1696,7 +1704,7 @@ $('addForm').onsubmit=e=>{e.preventDefault();
 
 /* ---------- settings ---------- */
 const SF={sName:'name',sLoc:'loc',sPhone:'phone',sOwnPh:'ownPhone',sMgrPh:'mgrPhone',sMgrWa:'mgrWa',sHours:'hours',sPin:'pin',sTill:'till',sFoot:'footer'};
-function renderSet(){
+function renderSet(){try{abInfo()}catch(e){}
   Object.entries(SF).forEach(([id,k])=>$(id).value=S[k]||'');$('sTax').value=S.tax;$('sWkg').value=S.wholeKg??'';$('sTgt').value=S.target??'';$('sRwAmt').value=S.rwAmt??'';$('sRwPct').value=S.rwPct??'';{const B=brList().filter(b=>b.id!=S.branch);$('sTgtBr').innerHTML=B.length&&role(S.cashier)=='Owner'?'<p class="note" style="margin:6px 0">Daily targets for the other branches (for your reports):</p>'+B.map(b=>`<label>${esc(b.name)} – ${esc(b.short)}<input type="number" min="0" step="500" inputmode="numeric" data-btg="${b.id}" value="${(S.brTargets||{})[b.id]??''}" placeholder="no target"></label>`).join(''):''}$('sPaper').value=S.paper||'80';$('sLock').value=String(S.lockMin);$('sEmail').value=S.email||'';renderStaff();renderCloud();renderLog();renderPriv();renderSyncSet();
   $('bkInfo').textContent=`${S.orders.length} receipt${S.orders.length==1?'':'s'} and ${S.products.length} products on this device.`;
 }
@@ -1767,7 +1775,7 @@ function applyAccess(){
   $('lockBtn').style.display=S.pinLock||(boss()&&S.staff.some(n=>role(n)=='Cashier'))?'':'none';
   if(!boss()&&RESTRICTED.some(v=>$(v).classList.contains('on')))show('reg');
 }
-function switchTo(n){const prev=S.cashier;S.cashier=n;if(prev!==n)logA('Till user changed',(prev||'—')+' → '+n);save();renderHead();applyAccess();if($('reg').classList.contains('on'))renderTicket();if($('set').classList.contains('on'))renderSet()}
+function switchTo(n){const prev=S.cashier;S.cashier=n;if(prev!==n)logA('Till user changed',(prev||'—')+' → '+n);save();renderHead();applyAccess();if($('reg').classList.contains('on'))renderTicket();if($('set').classList.contains('on'))renderSet();setTimeout(wkMaybe,500)}
 $('cashier').onchange=e=>{const n=e.target.value,prev=S.cashier;
   if(S.pinLock){$('cashier').value=prev;lkShow();return}
   if(role(n)!='Cashier'&&S.pins[n]){$('cashier').value=prev;pinAsk(n+' ('+role(n)+')','Enter PIN to switch to '+n+'.',async v=>{if(await hashPin(v)!==S.pins[n])return false;switchTo(n);toast('Now selling as '+n);return true})}
@@ -1948,6 +1956,72 @@ $('bkFile').onclick=async()=>{const name=((S.name||'Till')+' backup '+dk(Date.no
   try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[f],title:name});done();toast('Backup sent');return}}catch(e){if(e&&e.name=='AbortError')return}
   if(typeof DL!='undefined'&&DL){try{await DL.save({filename:name,data:blob});done();toast('Backup saved')}catch(e){if(!(e&&e.code=='declined'))toast('Could not save: '+((e&&e.message)||(e&&e.code)))}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);done();toast('Backup saved in Downloads: '+name)};
+/* ---------- automatic daily backup: a folder on the computer (best inside OneDrive) ---------- */
+var AB_OK=typeof window.showDirectoryPicker=='function'&&typeof indexedDB!='undefined',abDir=null,abBusy=false,abAsked=false;
+function abDB(){return new Promise((res,rej)=>{const r=indexedDB.open('till-autobackup',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function abGet(){try{const db=await abDB();return await new Promise(res=>{const q=db.transaction('h').objectStore('h').get(KEY);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function abPut(h){const db=await abDB();await new Promise((res,rej)=>{const t=db.transaction('h','readwrite');t.objectStore('h').put(h,KEY);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function abDel(){try{const db=await abDB();await new Promise(res=>{const t=db.transaction('h','readwrite');t.objectStore('h').delete(KEY);t.oncomplete=res;t.onerror=res})}catch(e){}}
+const abPre=()=>((S.name||'Till')+' backup ').replace(/[^\w\- ]+/g,'');
+async function abWrite(dir){const name=abPre()+dk(Date.now())+'.json';
+  const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(backupText());await w.close();
+  const old=[];for await(const [n,h] of dir.entries())if(h.kind=='file'&&n.startsWith(abPre())&&/\d{4}-\d\d-\d\d\.json$/.test(n))old.push(n);
+  for(const n of old.sort().reverse().slice(30)){try{await dir.removeEntry(n)}catch(e){}}
+  S.bkAt=Date.now();S.abDay=dk(Date.now());S.abErr='';logA('Daily backup saved',name);save();try{renderAlertBadge()}catch(e){}return name}
+async function abRun(ask){if(abBusy||!AB_OK)return;if(S.abDay===dk(Date.now())&&ask!=='now')return;abBusy=true;try{
+  if(!abDir)abDir=await abGet();if(!abDir)return;
+  let p=await abDir.queryPermission({mode:'readwrite'});
+  if(p!='granted'&&ask){abAsked=true;p=await abDir.requestPermission({mode:'readwrite'})}
+  if(p!='granted')return;
+  const n=await abWrite(abDir);toast('Daily backup saved: '+n)}catch(e){S.abErr=String((e&&e.message)||e);save()}finally{abBusy=false;try{abInfo()}catch(e){}}}
+async function abInfo(){const el=$('abInfo');if(!el)return;
+  if(!AB_OK){el.innerHTML='Automatic backup works on the computer till (Edge or Chrome). On a phone, tap <b>Save backup file</b> every week and send it to yourself.';$('abBtns').style.display='none';return}
+  if(!abDir)abDir=await abGet();
+  $('abNow').style.display=$('abOff').style.display=abDir?'':'none';$('abPick').textContent=abDir?'Change folder':'Choose backup folder';
+  el.innerHTML=abDir?`<b style="color:var(--up)">On</b> – every day the till saves one backup file in the folder <b>${esc(abDir.name)}</b> and keeps the last 30.`+(S.abDay?' Last saved: <b>'+esc(dayName(S.abDay))+'</b>.':'')+(S.abErr?' <span style="color:var(--c1)">Last try failed: '+esc(S.abErr)+'</span>':'')+' If the computer asks “Allow the till to edit files?”, choose <b>Allow</b>.'
+    :'<b>Off.</b> Choose a folder once – best a folder inside <b>OneDrive</b>, so the backups are also kept online. The till then saves a backup there every day by itself.'}
+$('abPick').onclick=async()=>{let d;try{d=await window.showDirectoryPicker({id:'tillbackup',mode:'readwrite'})}catch(e){if(e&&e.name!='AbortError')toast('Could not use that folder. Make a new folder (for example "Backups") and choose it.');return}
+  await abPut(d);abDir=d;S.abDay='';save();logA('Backup folder chosen',d.name);await abRun('now')};
+$('abNow').onclick=()=>abRun('now');
+$('abOff').onclick=async()=>{await abDel();abDir=null;S.abDay='';logA('Daily backup turned off','');save();abInfo();toast('Automatic backup is off')};
+document.addEventListener('pointerdown',()=>{if(AB_OK&&!abAsked&&!abBusy&&S.abDay!==dk(Date.now())&&boss()&&!(typeof lkOn!='undefined'&&lkOn))abRun(true)},true);
+setTimeout(()=>abRun(false),3000);setInterval(()=>abRun(false),30*60000);
+
+/* ---------- weekly report for WhatsApp ---------- */
+function wkSrc(){if(!S.branch)return S;const own=a=>(a||[]).filter(r=>!r.br||r.br===S.branch),o={};SYNC_COLLS.forEach(k=>o[k]=own(S[k]));return o}
+function wkLastDay(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)-1);return dk(+d)}
+function wkText(day){const wd=k=>new Date(k+'T12:00').toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'}),src=wkSrc(),R=report(day,'week',src),P=report(dk(new Date(day+'T12:00:00').getTime()-7*864e5),'week',src);
+  const B=brList().find(b=>b.id==S.branch),L=[(S.name||'').toUpperCase()+(B&&B.name!=S.name?' – '+B.name:'')+' — WEEKLY REPORT',R.RG.label,''];
+  const pct=(a,b)=>b>0?' ('+(a>=b?'up ':'down ')+Math.abs(Math.round((a-b)/b*100))+'% on the week before)':'';
+  const sales=R.paid.filter(o=>!o.ret).length,meth=m=>R.paid.reduce((a,o)=>a+(o.method==m?o.total:o.method=='Split'?(m=='Cash'?o.split.cash:m=='M-Pesa'?o.split.mp:0):0),0);
+  L.push('Sales: '+ksh(R.net)+' ('+sales+' sale'+(sales==1?'':'s')+')'+pct(R.net,P.net));
+  {const t=tgtDay(null)*7;if(t)L.push('Target: '+ksh(t)+' – reached '+Math.round(R.net/t*100)+'%')}
+  L.push('Cash '+ksh(meth('Cash'))+' · M-Pesa '+ksh(meth('M-Pesa'))+' · Deni '+ksh(R.credit),'');
+  L.push('Profit on meat: '+ksh(Math.round(R.profit)),'Expenses: '+ksh(R.expT),'Meat lost (waste): '+ksh(R.wasteT),'NET PROFIT: '+ksh(Math.round(R.netProfit))+pct(R.netProfit,P.netProfit));
+  if(R.missingT>0)L.push('(Some products have no buying price, so profit is not complete.)');
+  const top=Object.entries(R.prods).sort((a,b)=>b[1].amt-a[1].amt).slice(0,5);
+  if(top.length)L.push('','BEST SELLERS:',...top.map(([n,x],i)=>(i+1)+'. '+n+' – '+(x.unit=='kg'?kg(Math.round(x.qty*10)/10):x.qty+' pc')+' – '+ksh(x.amt)));
+  const days=Object.entries(R.days).sort((a,b)=>b[1].amt-a[1].amt);
+  if(days.length>1)L.push('','Best day: '+wd(days[0][0])+' '+ksh(days[0][1].amt),'Slowest day: '+wd(days[days.length-1][0])+' '+ksh(days[days.length-1][1].amt));
+  const st=Object.entries(R.staff).sort((a,b)=>b[1].amt-a[1].amt);
+  if(st.length)L.push('','CASHIERS:',...st.map(([n,x])=>'- '+n+': '+ksh(x.amt)+' ('+x.n+' sale'+(x.n==1?'':'s')+')'));
+  const cc=(src.cashCounts||[]).filter(x=>x.time>=R.RG.a-864e5&&x.day>=dk(R.RG.a)&&x.day<dk(R.RG.b)&&typeof x.diff=='number'&&Math.abs(x.diff)>=1);
+  const short=cc.filter(x=>x.diff<0);
+  L.push('',short.length?'CASH SHORT: '+short.map(x=>wd(x.day)+' '+ksh(-x.diff)).join(', '):cc.length?'Cash counts: no money short.':'Cash counts: none done this week.');
+  if(R.disc)L.push('Discounts given: '+ksh(R.disc));
+  if(R.ref.length)L.push('Refunds: '+R.ref.length+' ('+ksh(R.refAmt)+')');
+  {const owe=(S.customers||[]).reduce((a,c)=>a+Math.max(0,balance(c.id)),0);if(owe)L.push('Customers owe now (deni): '+ksh(owe))}
+  return L.join('\n')}
+var wkPend=false;
+function wkOpen(day){const t=wkText(day||wkLastDay());$('wkText').textContent=t;const z='```\n'+t+'\n```';
+  $('wkOwn').href=waTo(S.ownPhone,z);$('wkMgr').href=waTo(S.mgrWa,z);$('wkMgr').style.display=S.mgrWa?'':'none';$('wkM').classList.add('on')}
+function wkDone(){S.wkSent=wkLastDay();save();$('wkM').classList.remove('on')}
+function wkMaybe(){if(!boss()||(typeof lkOn!='undefined'&&lkOn))return;const d=wkLastDay();if(S.wkSent===d)return;
+  const RG=rangeOf(d,'week');if(!(wkSrc().orders||[]).some(o=>o.time>=RG.a&&o.time<RG.b&&o.status=='Paid'))return;
+  if(document.querySelector('.modal.on')){wkPend=true;return}wkPend=false;wkOpen(d)}
+$('wkOk').onclick=wkDone;$('wkOwn').addEventListener('click',()=>setTimeout(wkDone,300));$('wkMgr').addEventListener('click',()=>{S.wkSent=wkLastDay();save()});
+$('wkCopy').onclick=()=>copy($('wkText').textContent,'Report copied. Paste it in WhatsApp.');
+$('alWk').onclick=()=>{$('alM').classList.remove('on');wkOpen()};
 $('bkFileIn').onclick=()=>{$('bkPick').value='';$('bkPick').click()};
 $('bkPick').onchange=async()=>{const f=$('bkPick').files[0];if(!f)return;const t=await f.text();$('bkIn').value=t;$('bkErr').textContent='';$('bkGo').click()};
 
@@ -2107,7 +2181,7 @@ function openAlerts(){const A=alertItems(),h=new Date().getHours();
     sec('💾 Backup',A.bk.map(()=>row(S.bkAt?'Last backup file: '+new Date(S.bkAt).toLocaleDateString('en-KE',{day:'numeric',month:'short'}):'No backup file saved yet','Settings → Backup',true)))
     :'<p style="font-size:18px">✅ All good: no orders due, no low stock, no overdue customers, no unpaid suppliers.</p>';
   {const t=alertText();$('alMgr').href=waTo(S.mgrWa,t);$('alMgr').style.display=S.mgrWa?'':'none';$('alOwn').href=waTo(S.ownPhone,t);$('alOwn').style.display=S.ownPhone?'':'none'}
-  $('alM').classList.add('on')}
+  $('alWk').style.display=boss()?'':'none';$('alM').classList.add('on')}
 function alertText(){const A=alertItems(),L=[(S.name||'').toUpperCase()+' — ALERTS '+new Date().toLocaleDateString('en-KE',{day:'numeric',month:'short'})];
   if(A.dlv.length)L.push('','DELIVERIES NOT PAID YET:',...A.dlv.map(({o})=>'- #'+o.no+' '+(o.customer||'')+(o.dl.place?' → '+o.dl.place:'')+': '+ksh(o.total)));
   if(A.ord.length)L.push('','CUSTOMER ORDERS:',...A.ord.map(({b})=>'- '+bkDay(b)+': '+b.name+' – '+bkTxt(b)));
@@ -2116,7 +2190,7 @@ function alertText(){const A=alertItems(),L=[(S.name||'').toUpperCase()+' — AL
   if(A.unpaid.length)L.push('','SUPPLIERS WE OWE:',...A.unpaid.map(({x})=>'- '+x.name+': '+ksh(x.total)));
   if(!A.n)L.push('All good. No alerts.');return L.join('\n')}
 $('alertBtn').onclick=openAlerts;
-$('alOk').onclick=()=>$('alM').classList.remove('on');
+$('alOk').onclick=()=>{$('alM').classList.remove('on');if(wkPend)setTimeout(wkMaybe,200)};
 
 
 /* ---------- supplier deni ---------- */
@@ -2376,7 +2450,7 @@ function show(v){
 document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v)show(v)};
 $('toastU').onclick=()=>{if(undo)undo();undo=null;$('toast').classList.remove('on')};
 document.addEventListener('keydown',e=>{
-  if(e.key=='Escape')['wM','payM','rcM','zM','bkM','cfM','picM','piM','stM','pinM','exM','siM','alM','spyM'].forEach(id=>$(id).classList.remove('on'));
+  if(e.key=='Escape')['wM','payM','rcM','zM','bkM','cfM','picM','piM','stM','pinM','exM','siM','alM','spyM','wkM'].forEach(id=>$(id).classList.remove('on'));
   if(e.key=='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&$('reg').classList.contains('on')){e.preventDefault();$('q').focus()}
 });
 const tick=()=>$('clock').textContent=new Date().toLocaleString('en-KE',{weekday:'short',hour:'numeric',minute:'2-digit'});
@@ -2385,6 +2459,7 @@ if(S.pinLock)setTimeout(lkShow,0);else if(boss()&&S.pins[S.cashier]){const c=S.s
 renderHead();applyAccess();renderReg();renderSyncDot();if(fbOn()&&S.branch)setTimeout(syncNow,2000);
 renderAlertBadge();setInterval(renderAlertBadge,60000);
 if(S.alertDay!==dk(Date.now())){S.alertDay=dk(Date.now());try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};setTimeout(openAlerts,400)}
+setTimeout(wkMaybe,900);
 }
 </script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
