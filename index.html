@@ -1957,7 +1957,7 @@ $('bkFile').onclick=async()=>{const name=((S.name||'Till')+' backup '+dk(Date.no
   if(typeof DL!='undefined'&&DL){try{await DL.save({filename:name,data:blob});done();toast('Backup saved')}catch(e){if(!(e&&e.code=='declined'))toast('Could not save: '+((e&&e.message)||(e&&e.code)))}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);done();toast('Backup saved in Downloads: '+name)};
 /* ---------- automatic daily backup: a folder on the computer (best inside OneDrive) ---------- */
-var AB_OK=typeof window.showDirectoryPicker=='function'&&typeof indexedDB!='undefined',abDir=null,abBusy=false,abAsked=false;
+var AB_DL=location.protocol=='file:',AB_OK=AB_DL||(typeof window.showDirectoryPicker=='function'&&typeof indexedDB!='undefined'),abDir=null,abBusy=false,abAsked=false;
 function abDB(){return new Promise((res,rej)=>{const r=indexedDB.open('till-autobackup',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function abGet(){try{const db=await abDB();return await new Promise(res=>{const q=db.transaction('h').objectStore('h').get(KEY);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
 async function abPut(h){const db=await abDB();await new Promise((res,rej)=>{const t=db.transaction('h','readwrite');t.objectStore('h').put(h,KEY);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
@@ -1968,7 +1968,11 @@ async function abWrite(dir){const name=abPre()+dk(Date.now())+'.json';
   const old=[];for await(const [n,h] of dir.entries())if(h.kind=='file'&&n.startsWith(abPre())&&/\d{4}-\d\d-\d\d\.json$/.test(n))old.push(n);
   for(const n of old.sort().reverse().slice(30)){try{await dir.removeEntry(n)}catch(e){}}
   S.bkAt=Date.now();S.abDay=dk(Date.now());S.abErr='';logA('Daily backup saved',name);save();try{renderAlertBadge()}catch(e){}return name}
-async function abRun(ask){if(abBusy||!AB_OK)return;if(S.abDay===dk(Date.now())&&ask!=='now')return;abBusy=true;try{
+function abDownload(){const name=abPre()+dk(Date.now())+'.json',a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backupText()],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  S.bkAt=Date.now();S.abDay=dk(Date.now());S.abErr='';logA('Daily backup saved','Downloads: '+name);save();try{renderAlertBadge()}catch(e){}return name}
+async function abRun(ask){if(abBusy||!AB_OK)return;if(S.abDay===dk(Date.now())&&ask!=='now')return;
+  if(AB_DL){if(!S.abAuto)return;try{toast('Daily backup saved in Downloads: '+abDownload())}catch(e){S.abErr=String((e&&e.message)||e);save()}try{abInfo()}catch(e){}return}
+  abBusy=true;try{
   if(!abDir)abDir=await abGet();if(!abDir)return;
   let p=await abDir.queryPermission({mode:'readwrite'});
   if(p!='granted'&&ask){abAsked=true;p=await abDir.requestPermission({mode:'readwrite'})}
@@ -1976,15 +1980,18 @@ async function abRun(ask){if(abBusy||!AB_OK)return;if(S.abDay===dk(Date.now())&&
   const n=await abWrite(abDir);toast('Daily backup saved: '+n)}catch(e){S.abErr=String((e&&e.message)||e);save()}finally{abBusy=false;try{abInfo()}catch(e){}}}
 async function abInfo(){const el=$('abInfo');if(!el)return;
   if(!AB_OK){el.innerHTML='Automatic backup works on the computer till (Edge or Chrome). On a phone, tap <b>Save backup file</b> every week and send it to yourself.';$('abBtns').style.display='none';return}
+  if(AB_DL){$('abBtns').style.display='';$('abNow').style.display=$('abOff').style.display=S.abAuto?'':'none';$('abPick').style.display=S.abAuto?'none':'';$('abPick').textContent='Turn on';
+    el.innerHTML=S.abAuto?'<b style="color:var(--up)">On</b> – every day, the first time the till opens, it saves a backup file into the <b>Downloads</b> folder by itself.'+(S.abDay?' Last saved: <b>'+esc(dayName(S.abDay))+'</b>.':'')+(S.abErr?' <span style="color:var(--c1)">Last try failed: '+esc(S.abErr)+'</span>':'')
+      :'<b>Off.</b> Turn it on and the till saves a backup file into the <b>Downloads</b> folder every day by itself.';return}
   if(!abDir)abDir=await abGet();
   $('abNow').style.display=$('abOff').style.display=abDir?'':'none';$('abPick').textContent=abDir?'Change folder':'Choose backup folder';
   el.innerHTML=abDir?`<b style="color:var(--up)">On</b> – every day the till saves one backup file in the folder <b>${esc(abDir.name)}</b> and keeps the last 30.`+(S.abDay?' Last saved: <b>'+esc(dayName(S.abDay))+'</b>.':'')+(S.abErr?' <span style="color:var(--c1)">Last try failed: '+esc(S.abErr)+'</span>':'')+' If the computer asks “Allow the till to edit files?”, choose <b>Allow</b>.'
     :'<b>Off.</b> Choose a folder once – best a folder inside <b>OneDrive</b>, so the backups are also kept online. The till then saves a backup there every day by itself.'}
-$('abPick').onclick=async()=>{let d;try{d=await window.showDirectoryPicker({id:'tillbackup',mode:'readwrite'})}catch(e){if(e&&e.name!='AbortError')toast('Could not use that folder. Make a new folder (for example "Backups") and choose it.');return}
-  await abPut(d);abDir=d;S.abDay='';save();logA('Backup folder chosen',d.name);await abRun('now')};
+$('abPick').onclick=async()=>{if(AB_DL){S.abAuto=true;S.abDay='';logA('Daily backup turned on','Downloads');save();abRun('now');return}let d;try{d=await window.showDirectoryPicker({id:'tillbackup',mode:'readwrite'})}catch(e){if(e&&e.name!='AbortError')toast('Could not use that folder. Make a new folder (for example "Backups") and choose it.');return}
+  try{await abPut(d)}catch(e){abDir=d;await abRun('now');toast('Saved now, but this browser cannot remember the folder for tomorrow.');return}abDir=d;S.abDay='';save();logA('Backup folder chosen',d.name);await abRun('now')};
 $('abNow').onclick=()=>abRun('now');
-$('abOff').onclick=async()=>{await abDel();abDir=null;S.abDay='';logA('Daily backup turned off','');save();abInfo();toast('Automatic backup is off')};
-document.addEventListener('pointerdown',()=>{if(AB_OK&&!abAsked&&!abBusy&&S.abDay!==dk(Date.now())&&boss()&&!(typeof lkOn!='undefined'&&lkOn))abRun(true)},true);
+$('abOff').onclick=async()=>{S.abAuto=false;await abDel();abDir=null;S.abDay='';logA('Daily backup turned off','');save();abInfo();toast('Automatic backup is off')};
+document.addEventListener('pointerdown',()=>{if(AB_OK&&!AB_DL&&!abAsked&&!abBusy&&S.abDay!==dk(Date.now())&&boss()&&!(typeof lkOn!='undefined'&&lkOn))abRun(true)},true);
 setTimeout(()=>abRun(false),3000);setInterval(()=>abRun(false),30*60000);
 
 /* ---------- weekly report for WhatsApp ---------- */
