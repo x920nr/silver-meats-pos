@@ -51,6 +51,7 @@ nav button[aria-current=true]{background:var(--brown);color:var(--band)}
 .key.has-img i{top:14px;right:14px}
 .pthumb{width:46px;height:35px;object-fit:cover;border-radius:6px;display:block;margin-bottom:2px;border:1px solid #ddd}
 .photo-btn{font-size:12px;white-space:nowrap}
+.ofl{display:grid;gap:6px;max-height:34vh;overflow:auto;margin:6px 0 0}.ofl>div{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:var(--soft)}.ofl>div>span{flex:1;min-width:0}.ofl a.sent{opacity:.55}
 .key small.low{opacity:1;background:#fff;color:#c8102e;border-radius:6px;padding:0 6px;width:max-content;font-weight:700}
 .key i{position:absolute;top:8px;right:8px;font-style:normal;background:#fff;color:var(--brown);border:1.5px solid var(--brown);font-weight:800;font-size:13px;min-width:26px;height:26px;border-radius:13px;display:grid;place-items:center;padding:0 6px}
 .c-Beef{background:var(--brown);color:#fff}.c-Chicken{background:var(--sky);color:var(--brown);box-shadow:inset 0 0 0 1.5px #b9dbe4,inset 0 -4px 0 #b9dbe4}.c-Other{background:#8a7a72;color:#fff}
@@ -465,7 +466,7 @@ body.scr-on{overflow:hidden}
   </div></main>
 
   <main id="cust" class="view"><div class="wrap">
-    <div class="ph"><h2>Customers</h2><div class="dact"><button class="btn pay sm" id="openCust" type="button" aria-expanded="false" aria-controls="custForm">+ Add customer</button></div></div>
+    <div class="ph"><h2>Customers</h2><div class="dact"><button class="btn" id="openOf" type="button">📣 Send offer</button><button class="btn pay sm" id="openCust" type="button" aria-expanded="false" aria-controls="custForm">+ Add customer</button></div></div>
     <form class="add dc" id="custForm" hidden>
       <label>Customer name<input id="cName" required maxlength="40" placeholder="e.g. Mama Njeri Hotel"></label>
       <label>Phone<input id="cPhone" maxlength="16" inputmode="tel" placeholder="e.g. 0712 345 678"></label>
@@ -540,6 +541,11 @@ body.scr-on{overflow:hidden}
         <button class="btn pay sm" type="submit" style="min-width:9em">Add staff</button>
       </form>
       <label class="note" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px">Auto-lock after<select id="sLock" style="padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px"><option value="0">Never</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="30">30 minutes</option></select>without use — closes the till (PIN screen) or switches back to a cashier, so reports stay private.</label><label class="note" style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:15px;color:var(--ink,inherit)"><input type="checkbox" id="sPinLock" style="width:22px;height:22px;flex:none;margin-top:2px"><span><b>PIN screen</b> – the till opens closed. Each person types their own PIN and the till opens in their name (cashier, manager or owner). Tap <b>Lock</b> to close it. Only the Owner can turn this on or off.</span></label>
+    </div>
+    <div class="card">
+      <h3>Old meat warning</h3>
+      <p class="note">The till remembers when meat came in (Stock in, cutting, stock from a branch). When meat is older than this, it shows in the morning alerts and on the Sell screen so you sell it first or make an offer. 0 = no warning.</p>
+      <div class="form" id="oldDays" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))"></div>
     </div>
     <div class="card">
       <h3>Activity log</h3>
@@ -782,6 +788,21 @@ body.scr-on{overflow:hidden}
   <div class="act" style="padding:0;border:0;background:none"><button class="btn" id="odNo" type="button">Cancel</button><button class="btn pay sm" id="odGo" type="button">Save order</button></div>
 </div></div>
 
+<div class="modal" id="ofM" role="dialog" aria-modal="true" aria-labelledby="ofT"><div class="box wide">
+  <h3 id="ofT">📣 Send an offer to customers</h3>
+  <div class="form" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);margin:8px 0 10px">
+    <label>Product<select id="ofP" class="big-in" style="font-size:16px"></select></label>
+    <label>Offer price (KSh)<input id="ofPr" class="big-in" type="number" min="1" step="10" inputmode="numeric" style="font-size:16px"></label>
+    <label>How long<select id="ofD" class="big-in" style="font-size:16px"><option value="0">Today only</option><option value="1">Today and tomorrow</option><option value="2">3 days</option><option value="6">One week</option></select></label>
+  </div>
+  <label style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><input type="checkbox" id="ofTill" checked> Use this price on the till while the offer runs (it goes back by itself after)</label>
+  <p class="note" id="ofRun" style="margin:0 0 8px;display:none"></p>
+  <textarea id="ofTxt" rows="7" style="width:100%;box-sizing:border-box;font:15px/1.45 inherit;font-family:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit"></textarea>
+  <p class="note" style="margin:8px 0 0">Tap <b>Send</b> next to each customer: WhatsApp opens with the message and their name. Only send to customers who are happy to get offers – tap <b>Stop</b> for anyone who does not want them.</p>
+  <div class="ofl" id="ofList"></div>
+  <div class="act" style="padding:10px 0 0;border:0;background:none"><button class="btn" id="ofNo" type="button">Close</button><button class="btn" id="ofCopy" type="button">Copy (for status)</button><a class="btn pay sm" id="ofAny" target="_blank" rel="noopener">Send to anyone</a></div>
+</div></div>
+
 <div class="modal" id="plM" role="dialog" aria-modal="true" aria-labelledby="plT"><div class="box">
   <h3 id="plT">Today's price list</h3>
   <p class="note" style="margin:0 0 8px">Send it to your customers or put it on your WhatsApp status. You can change the words before sending.</p>
@@ -1015,7 +1036,8 @@ let cat='All',q='',method='Cash',undo=null,lastOrder=null,tt,wItem=null,wMode='k
 const prod=id=>S.products.find(p=>p.id==id);
 if(!S.mode)S.mode='retail';
 if(!S.customers)S.customers=[];if(!S.payments)S.payments=[];if(!S.expenses)S.expenses=[];if(!S.supPays)S.supPays=[];if(!S.log)S.log=[];if(!S.stockIns)S.stockIns=[];if(!S.wastes)S.wastes=[];if(!S.cashCounts)S.cashCounts=[];if(!S.cuts)S.cuts=[];if(!S.transfers)S.transfers=[];if(!S.priceHist){S.priceHist=[];(S.log||[]).forEach(x=>{if(x.a!='Product changed')return;const m=/^(.*): (retail|wholesale|buying) price (.+?) → (.+)$/.exec(x.d||'');if(!m)return;const v=t=>t=='—'||isNaN(+t)?null:+t;S.priceHist.push({t:x.t,by:x.by,name:m[1],f:{retail:'price',wholesale:'wprice',buying:'cost'}[m[2]],old:v(m[3]),nv:v(m[4]),why:'Products page'})})}if(!S.trIn)S.trIn=[];S.products.forEach(p=>{if(p.img&&!p.imgT)p.imgT=Date.now()});if(S.lockMin==null)S.lockMin=5;
-const wp=p=>S.mode=='wholesale'&&p.wprice?p.wprice:p.price;
+const offOn=p=>!!(p&&p.offer&&p.offer.price>0&&p.offer.until>=dk(Date.now()));
+const wp=p=>S.mode=='wholesale'&&p.wprice?p.wprice:offOn(p)?p.offer.price:p.price;
 const inCart=id=>S.cart.filter(l=>l.id==id).reduce((s,l)=>s+l.qty,0);
 function sums(items,disc,tax){
   const sub=items.reduce((s,l)=>s+l.amt,0),d=Math.round(sub*disc/100),t=Math.round((sub-d)*tax/100);
@@ -1048,6 +1070,7 @@ function renderKeys(){
   $('grid').innerHTML=list.length?list.map(p=>{
     const n=inCart(p.id);let st='';
     if(tracked(p)){const left=r3(p.stock-n),low=left<=(p.unit=='kg'?3:2);st=`<small class="${low?'low':''}">${left<=0?'Out of stock':(p.unit=='kg'?kg(left):left+' pc')+' left'}</small>`}
+    {const A=oldOf(p);if(A)st+=`<small class="low">🕒 ${A.d} day${A.d==1?'':'s'} old – sell first</small>`}if(offOn(p)&&S.mode!='wholesale')st+='<small class="low">🔥 OFFER</small>';
     return `<button class="key c-${p.cat}${p.img?' has-img':''}" data-id="${p.id}">${p.img?`<img class="kimg" src="${p.img}" alt="" loading="lazy">`:''}<b>${esc(p.name)}</b><span>${ksh(wp(p))}${p.unit=='kg'?' / kg':''}</span>${st}${n?`<i>${p.unit=='kg'?+n.toFixed(2):n}</i>`:''}</button>`}).join(''):'<p class="empty">Nothing matches. Add products on the Products tab.</p>';
 }
 function linesHTML(items,live){
@@ -1704,7 +1727,7 @@ $('addForm').onsubmit=e=>{e.preventDefault();
 
 /* ---------- settings ---------- */
 const SF={sName:'name',sLoc:'loc',sPhone:'phone',sOwnPh:'ownPhone',sMgrPh:'mgrPhone',sMgrWa:'mgrWa',sHours:'hours',sPin:'pin',sTill:'till',sFoot:'footer'};
-function renderSet(){try{abInfo()}catch(e){}
+function renderSet(){try{abInfo()}catch(e){}try{renderOldDays()}catch(e){}
   Object.entries(SF).forEach(([id,k])=>$(id).value=S[k]||'');$('sTax').value=S.tax;$('sWkg').value=S.wholeKg??'';$('sTgt').value=S.target??'';$('sRwAmt').value=S.rwAmt??'';$('sRwPct').value=S.rwPct??'';{const B=brList().filter(b=>b.id!=S.branch);$('sTgtBr').innerHTML=B.length&&role(S.cashier)=='Owner'?'<p class="note" style="margin:6px 0">Daily targets for the other branches (for your reports):</p>'+B.map(b=>`<label>${esc(b.name)} – ${esc(b.short)}<input type="number" min="0" step="500" inputmode="numeric" data-btg="${b.id}" value="${(S.brTargets||{})[b.id]??''}" placeholder="no target"></label>`).join(''):''}$('sPaper').value=S.paper||'80';$('sLock').value=String(S.lockMin);$('sEmail').value=S.email||'';renderStaff();renderCloud();renderLog();renderPriv();renderSyncSet();
   $('bkInfo').textContent=`${S.orders.length} receipt${S.orders.length==1?'':'s'} and ${S.products.length} products on this device.`;
 }
@@ -1771,6 +1794,7 @@ $('pinNo').onclick=()=>{$('pinM').classList.remove('on');if(pinCancel)pinCancel(
 $('pinOk').onclick=async()=>{const v=$('pinIn').value.trim();if(!/^\d{4,6}$/.test(v)){$('pinErr').textContent='Use 4 to 6 numbers.';return}const ok=await pinCb(v);if(ok===false||typeof ok=='string'){$('pinErr').textContent=typeof ok=='string'?ok:'Wrong PIN. Try again.';$('pinIn').value='';$('pinIn').focus();return}$('pinM').classList.remove('on')};
 $('pinIn').onkeydown=e=>{if(e.key=='Enter')$('pinOk').click()};
 function applyAccess(){
+  if($('openOf'))$('openOf').style.display=boss()?'':'none';
   RESTRICTED.forEach(v=>{const b=document.querySelector(`nav [data-v="${v}"]`);if(b)b.style.display=boss()?'':'none'});
   $('lockBtn').style.display=S.pinLock||(boss()&&S.staff.some(n=>role(n)=='Cashier'))?'':'none';
   if(!boss()&&RESTRICTED.some(v=>$(v).classList.contains('on')))show('reg');
@@ -2163,6 +2187,50 @@ $('sEmail').oninput=e=>{S.email=e.target.value.trim();save()};
 /* ---------- email report ---------- */
 function mailHref(subject,body){return 'mailto:'+encodeURIComponent(S.email||'')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body.length>1800?body.slice(0,1800)+'\n…(copy the full report from the till)':body)}
 
+/* ---------- old meat: how long the meat now in stock has been here ---------- */
+function oldLim(c){const D={Chicken:2,Fish:2,Beef:3,Goat:3,Camel:3,Other:3},v=(S.oldDays||{})[c];return v==null||v===''?D[c]??3:+v}
+function stockAge(p){if(!tracked(p)||!(p.stock>0))return null;const mine=r=>!S.branch||!r.br||r.br===S.branch;
+  const ins=[...(S.stockIns||[]).filter(x=>x.prodId==p.id&&mine(x)).map(x=>({t:x.time,q:+x.qty||0})),
+    ...(S.cuts||[]).filter(mine).flatMap(c=>(c.parts||[]).filter(x=>x.prodId==p.id).map(x=>({t:c.time,q:+x.qty||0}))),
+    ...(S.trIn||[]).filter(v=>v.applied&&photoKey(v.name)===photoKey(p.name)).map(v=>({t:v.got,q:+v.qty||0}))].sort((a,b)=>b.t-a.t);
+  let need=p.stock,t=null;for(const x of ins){t=x.t;need-=x.q;if(need<=1e-4)break}
+  return t==null?null:{t,d:Math.floor((new Date(dk(Date.now())+'T12:00')-new Date(dk(t)+'T12:00'))/864e5)}}
+function oldOf(p){const L=oldLim(p.cat);if(!(L>0))return null;const A=stockAge(p);return A&&A.d>=L?A:null}
+function renderOldDays(){const el=$('oldDays');if(!el)return;el.innerHTML=CATS.map(c=>`<label>${c} (days)<input type="number" min="0" max="30" step="1" inputmode="numeric" data-old="${c}" value="${oldLim(c)}"></label>`).join('')}
+$('oldDays').addEventListener('change',e=>{const c=e.target.dataset.old;if(!c)return;const v=Math.max(0,Math.round(+e.target.value||0));S.oldDays=Object.assign({},S.oldDays,{[c]:v});save();renderKeys();renderAlertBadge();toast(v?c+': warn after '+v+' day'+(v==1?'':'s'):c+': no warning')});
+
+/* ---------- offer message to customers ---------- */
+var ofSent=new Set();
+const ofDays=()=>+$('ofD').value||0;
+function ofUntil(){const d=new Date();d.setDate(d.getDate()+ofDays());return dk(+d)}
+function ofText(){const p=prod($('ofP').value);if(!p)return '';const pr=Math.round(+$('ofPr').value||0),u=p.unit=='kg'?' per kg':' each',n=ofDays();
+  const when=n==0?'today only':n==1?'today and tomorrow':'until '+new Date(ofUntil()+'T12:00').toLocaleDateString('en-KE',{weekday:'long',day:'numeric',month:'short'});
+  return ['*'+(S.name||'').toUpperCase()+'* 🥩','Hello!','OFFER: *'+p.name+'* now *'+ksh(pr)+u+'*'+(pr<p.price?' (was '+ksh(p.price)+')':'')+' – '+when+'.','Come early while it lasts!',
+    [S.loc?'📍 '+S.loc:'',S.phone?'📞 '+S.phone:''].filter(Boolean).join(' · '),S.hours?'🕕 '+S.hours:''].filter(Boolean).join('\n')}
+function ofFor(c){const t=$('ofTxt').value;return c?t.replace(/^Hello!$/m,'Hello '+c.name.trim().split(/\s+/)[0]+'!'):t}
+function ofCusts(){return (S.customers||[]).filter(c=>(c.phone||'').replace(/\D/g,'').length>=9).sort((a,b)=>a.name.localeCompare(b.name))}
+function ofList(){const L=ofCusts();
+  $('ofList').innerHTML=L.length?L.map(c=>c.noOffer?`<div><span><b>${esc(c.name)}</b> · <small>does not want offers</small></span><button class="link" type="button" data-ofon="${c.id}">Allow again</button></div>`
+    :`<div><span><b>${esc(c.name)}</b> · <small>${esc(c.phone)}</small></span><button class="link" type="button" data-ofstop="${c.id}">Stop</button><a class="btn sm${ofSent.has(c.id)?' sent':''}" target="_blank" rel="noopener" data-ofsend="${c.id}" href="${esc(waTo(c.phone,ofFor(c)))}">${ofSent.has(c.id)?'Sent ✓':'Send'}</a></div>`).join('')
+    :'<p class="note">No customers with a phone number yet. Add phone numbers on the Customers page, or use <b>Send to anyone</b>.</p>';
+  $('ofAny').href=wa(ofFor(null))}
+function ofRun(){const p=prod($('ofP').value),el=$('ofRun');if(p&&offOn(p)){el.style.display='';el.innerHTML='🔥 Offer running now: '+esc(p.name)+' at <b>'+ksh(p.offer.price)+'</b> until '+esc(new Date(p.offer.until+'T12:00').toLocaleDateString('en-KE',{weekday:'long',day:'numeric',month:'short'}))+'. <button class="link" type="button" id="ofEnd">End offer now</button>'}else el.style.display='none'}
+function ofFill(){const p=prod($('ofP').value);if(!p)return;$('ofPr').value=offOn(p)?p.offer.price:Math.round(p.price*0.9/10)*10||p.price;$('ofTxt').value=ofText();ofRun();ofList()}
+function ofOpen(id){if(!boss()){toast('Only the Owner or a Manager can send offers');return}const P=byCat(S.products).filter(p=>p.price>0);if(!P.length){toast('Add products with a price first');return}
+  ofSent=new Set();$('ofP').innerHTML=P.map(p=>`<option value="${p.id}">${esc(p.name)} – ${ksh(p.price)}${p.unit=='kg'?'/kg':''}${oldOf(p)?' 🕒 old':''}</option>`).join('');
+  const pick=id&&P.find(p=>p.id==id)||P.find(p=>oldOf(p))||P[0];$('ofP').value=pick.id;$('ofD').value='0';ofFill();document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'));$('ofM').classList.add('on')}
+function ofApply(){const p=prod($('ofP').value),pr=Math.round(+$('ofPr').value||0);if(!p||!(pr>0))return;
+  if($('ofTill').checked&&!(offOn(p)&&p.offer.price==pr&&p.offer.until==ofUntil())){p.offer={price:pr,until:ofUntil(),by:S.cashier,t:Date.now()};logA('Offer started',p.name+' '+ksh(pr)+' until '+p.offer.until+' (normal '+ksh(p.price)+')');save();renderKeys();ofRun()}}
+$('openOf').onclick=()=>ofOpen();
+$('ofP').onchange=ofFill;$('ofD').onchange=()=>{$('ofTxt').value=ofText();ofList()};$('ofPr').oninput=()=>{$('ofTxt').value=ofText();ofList()};$('ofTxt').oninput=ofList;
+$('ofNo').onclick=()=>$('ofM').classList.remove('on');
+$('ofCopy').onclick=()=>{const t=ofFor(null);if(!$('ofPr').value||!(+$('ofPr').value>0)){toast('Type the offer price');return}ofApply();copy(t,'Offer copied. Paste it in WhatsApp or your status.')};
+$('ofAny').addEventListener('click',e=>{if(!(+$('ofPr').value>0)){e.preventDefault();toast('Type the offer price');return}ofApply()});
+$('ofM').addEventListener('click',e=>{const d=e.target.dataset;
+  if(e.target.id=='ofEnd'){const p=prod($('ofP').value);if(p&&p.offer){logA('Offer ended',p.name);delete p.offer;save();renderKeys();ofRun();toast('Offer ended. '+p.name+' is back to '+ksh(p.price))}return}
+  if(d.ofstop||d.ofon){const c=S.customers.find(x=>x.id==(d.ofstop||d.ofon));if(!c)return;c.noOffer=!!d.ofstop;logA(d.ofstop?'Customer does not want offers':'Customer allows offers',c.name);save();ofList();return}
+  if(d.ofsend){if(!(+$('ofPr').value>0)){e.preventDefault();toast('Type the offer price');return}ofApply();ofSent.add(d.ofsend);setTimeout(ofList,300)}});
+
 /* ---------- morning alert ---------- */
 function alertItems(){
   const low=S.products.filter(p=>tracked(p)&&p.stock<=(p.unit=='kg'?3:2)).map(p=>({t:'low',p}));
@@ -2170,8 +2238,9 @@ function alertItems(){
   const unpaid=supList().filter(r=>r.owed>0).map(r=>({t:'sup',x:{name:r.name||'Unnamed supplier',supplier:'',time:r.lastIn,total:r.owed}}));
   const bk=boss()&&S.orders.length&&Date.now()-(S.bkAt||0)>7*864e5?[{t:'bk'}]:[];
   const dlv=S.orders.filter(o=>o.status=='Pending'&&o.dl).map(o=>({t:'dlv',o}));
+  const old=S.products.map(p=>({p,A:oldOf(p)})).filter(x=>x.A).sort((a,b)=>b.A.d-a.A.d).map(x=>({t:'old',p:x.p,d:x.A.d}));
   const ord=(S.bookings||[]).filter(b=>b.status=='open'&&b.due<=dk(Date.now()+864e5)).sort((a,b)=>a.due<b.due?-1:1).map(b=>({t:'ord',b}));
-  return {low,od,unpaid,bk,ord,dlv,n:low.length+od.length+unpaid.length+bk.length+ord.length+dlv.length};
+  return {low,od,unpaid,bk,ord,dlv,old,n:low.length+od.length+unpaid.length+bk.length+ord.length+dlv.length+old.length};
 }
 function renderAlertBadge(){const A=alertItems();$('alertN').textContent=A.n;$('alertN').style.display=A.n?'':'none'}
 function openAlerts(){const A=alertItems(),h=new Date().getHours();
@@ -2182,21 +2251,24 @@ function openAlerts(){const A=alertItems(),h=new Date().getHours();
   $('alBody').innerHTML=A.n?
     sec('🛵 Deliveries not paid yet',A.dlv.map(({o})=>row('#'+o.no+' '+esc(o.customer||'')+(o.dl.place?' → '+esc(o.dl.place):''),ksh(o.total),o.time<new Date(new Date().toDateString()).getTime())))+
     sec('📦 Customer orders to get ready',A.ord.map(({b})=>row('<b>'+esc(b.name)+'</b>: '+esc(bkTxt(b)),bkDay(b)+(b.at?' '+esc(b.at):''),b.due<dk(Date.now()))))+
+    sec('🕒 Old meat — sell these first',A.old.map(({p,d})=>row(esc(p.name)+' · '+(p.unit=='kg'?kg(p.stock):p.stock+' pc')+(boss()?` <button class="link" type="button" data-ofp="${p.id}">Make an offer</button>`:''),d+' day'+(d==1?'':'s')+' old',true)))+
     sec('⚠️ Low stock — order more',A.low.map(({p})=>row(esc(p.name),p.stock<=0?'OUT':(p.unit=='kg'?kg(p.stock):p.stock+' pc')+' left',p.stock<=0)))+
     sec('💰 Customers overdue (no payment 7+ days)',A.od.map(({c})=>row(esc(c.name)+(c.phone?' · '+esc(c.phone):''),ksh(balance(c.id)),true)))+
     sec('🚚 Suppliers you owe (deni)',A.unpaid.map(({x})=>row(esc(x.name),ksh(x.total))))+
     sec('💾 Backup',A.bk.map(()=>row(S.bkAt?'Last backup file: '+new Date(S.bkAt).toLocaleDateString('en-KE',{day:'numeric',month:'short'}):'No backup file saved yet','Settings → Backup',true)))
-    :'<p style="font-size:18px">✅ All good: no orders due, no low stock, no overdue customers, no unpaid suppliers.</p>';
+    :'<p style="font-size:18px">✅ All good: no orders due, no old meat, no low stock, no overdue customers, no unpaid suppliers.</p>';
   {const t=alertText();$('alMgr').href=waTo(S.mgrWa,t);$('alMgr').style.display=S.mgrWa?'':'none';$('alOwn').href=waTo(S.ownPhone,t);$('alOwn').style.display=S.ownPhone?'':'none'}
   $('alWk').style.display=boss()?'':'none';$('alM').classList.add('on')}
 function alertText(){const A=alertItems(),L=[(S.name||'').toUpperCase()+' — ALERTS '+new Date().toLocaleDateString('en-KE',{day:'numeric',month:'short'})];
   if(A.dlv.length)L.push('','DELIVERIES NOT PAID YET:',...A.dlv.map(({o})=>'- #'+o.no+' '+(o.customer||'')+(o.dl.place?' → '+o.dl.place:'')+': '+ksh(o.total)));
   if(A.ord.length)L.push('','CUSTOMER ORDERS:',...A.ord.map(({b})=>'- '+bkDay(b)+': '+b.name+' – '+bkTxt(b)));
+  if(A.old.length)L.push('','OLD MEAT – SELL FIRST:',...A.old.map(({p,d})=>'- '+p.name+': '+(p.unit=='kg'?kg(p.stock):p.stock+' pc')+', '+d+' day'+(d==1?'':'s')+' old'));
   if(A.low.length)L.push('','LOW STOCK:',...A.low.map(({p})=>'- '+p.name+': '+(p.stock<=0?'OUT':(p.unit=='kg'?kg(p.stock):p.stock+' pc')+' left')));
   if(A.od.length)L.push('','OVERDUE CUSTOMERS:',...A.od.map(({c})=>'- '+c.name+': '+ksh(balance(c.id))));
   if(A.unpaid.length)L.push('','SUPPLIERS WE OWE:',...A.unpaid.map(({x})=>'- '+x.name+': '+ksh(x.total)));
   if(!A.n)L.push('All good. No alerts.');return L.join('\n')}
 $('alertBtn').onclick=openAlerts;
+$('alBody').addEventListener('click',e=>{const id=e.target.dataset.ofp;if(id)ofOpen(id)});
 $('alOk').onclick=()=>{$('alM').classList.remove('on');if(wkPend)setTimeout(wkMaybe,200)};
 
 
@@ -2457,7 +2529,7 @@ function show(v){
 document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v)show(v)};
 $('toastU').onclick=()=>{if(undo)undo();undo=null;$('toast').classList.remove('on')};
 document.addEventListener('keydown',e=>{
-  if(e.key=='Escape')['wM','payM','rcM','zM','bkM','cfM','picM','piM','stM','pinM','exM','siM','alM','spyM','wkM'].forEach(id=>$(id).classList.remove('on'));
+  if(e.key=='Escape')['wM','payM','rcM','zM','bkM','cfM','picM','piM','stM','pinM','exM','siM','alM','spyM','wkM','ofM'].forEach(id=>$(id).classList.remove('on'));
   if(e.key=='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&$('reg').classList.contains('on')){e.preventDefault();$('q').focus()}
 });
 const tick=()=>$('clock').textContent=new Date().toLocaleString('en-KE',{weekday:'short',hour:'numeric',minute:'2-digit'});
